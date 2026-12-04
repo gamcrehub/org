@@ -16,10 +16,22 @@
     }
     img { max-width: 80%; height: auto; }
     h1 { margin: 1rem 0 0; }
+    .columns {
+      display: flex;
+      gap: 2rem;
+      width: min(90%, 800px);
+      margin-top: 2rem;
+    }
+    .columns > div { flex: 1; }
+    @media (max-width: 600px) { .columns { flex-direction: column; } }
   </style>
 </head>
 <body>
   <img src="img/gch_logo.png" alt="Game Creation Hub logo">
   <h1>Game Creation Hub</h1>
+  <div class="columns">
+    <div>Column 1</div>
+    <div>Column 2</div>
+  </div>
 </body>
 </html>
