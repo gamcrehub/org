@@ -6,26 +6,19 @@
   <title>Game Creation Hub</title>
 
   <style>
-    html, body { height: 100%; margin: 0; }
     body {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 1rem;
       text-align: center;
       font-family: system-ui, sans-serif;
     }
     img { max-width: 80%; height: auto; }
-    h1 { margin: 1rem 0 0; }
-    hr { width: min(90%, 800px); }
     .columns {
-      display: flex;
-      gap: 2rem;
-      width: min(90%, 800px);
-      margin-top: 2rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
     }
-    .columns > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-    @media (max-width: 600px) { .columns { gap: 0.75rem; font-size: 0.9rem; } }
   </style>
 
 </head>
@@ -37,18 +30,38 @@
   <h1>Game Creation Hub</h1>
 
   <a href="#">Rules</a>
-  
-  <div class="columns">
-    <div><h2>Games</h2></div>
-    <div><h2>Activity</h2></div>
-    <div><h2>Backlog</h2></div>
-  </div>
 
-  <div class="columns">
-    <div>WIP</div>
-    <div>20 euro challenge</div>
-    <div>Raspis, Dark Room Controller</div>
-  </div>
+  <!-- -->
+
+  <h2>Games</h2>
+
+  <p>WIP</p>
+
+  <!-- -->
+
+  <h2>Activity</h2>
+
+  <ul>
+    <li>20 euro challenge</li>
+  </ul>
+
+
+  <h2>Lab</h2>
+
+  <img src="img/rabbit.png" alt="Lab rabbit" style="max-width: 64px;">
+
+  <p>Стань подопытным кроликом и получи майку!</p>
+
+  <!-- -->
+
+  <h2>Backlog</h2>
+
+  <ul>
+    <li>Dark Room Controller</li>
+    <li>Raspis</li>
+  </ul >
+
+  <!-- -->
 
   <hr>
 
