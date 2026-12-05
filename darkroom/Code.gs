@@ -172,7 +172,7 @@ function readUsers_() {
   rows.forEach(r => {
     const email = String(r[0] || '').trim().toLowerCase();
     if (!email) return;
-    const admin = /^(yes|y|1|true|admin|да)$/i.test(String(r[1] || '').trim());
+    const admin = /^(yes|y|1|true|admin|\u0434\u0430)$/i.test(String(r[1] || '').trim());
     users[email] = { admin: admin };
   });
   return users;
