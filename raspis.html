@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Raspis — Game Creation Hub</title>
+
+  <style>
+    :root { --line: #d4d4d4; --soft: #f4f4f4; --muted: #666; --ink: #222; }
+    body {
+      max-width: 1280px;
+      margin: 0;
+      padding: 40px 1rem 2rem 100px;
+      font-family: system-ui, sans-serif;
+      color: var(--ink);
+    }
+    @media (max-width: 700px) { body { padding: 20px 0.75rem 2rem; } }
+    [hidden] { display: none !important; }
+    .logo { display: block; max-width: 80%; height: auto; }
+    button, select, input { font: inherit; }
+    button { cursor: pointer; }
+    .note { color: var(--muted); }
+    .demo { background: #fff3cd; padding: 0.5rem 0.75rem; border-radius: 4px; }
+    .error { color: #b00020; background: #fdecee; border: 2px solid #e07a86; border-radius: 4px;
+             padding: 0.5rem 0.75rem; width: fit-content; max-width: 100%; box-sizing: border-box; }
+    .ok { color: #1b6b2a; background: #e8f6eb; border: 2px solid #6cc283; border-radius: 4px;
+          padding: 0.5rem 0.75rem; width: fit-content; max-width: 100%; box-sizing: border-box; }
+    .error:empty, .ok:empty { display: none; }
+    .linkbtn { background: none; border: 0; padding: 0; color: #1565c0; text-decoration: underline; font-size: 0.85rem; }
+    .files { margin: 0.25rem 0 0; padding-left: 1.1rem; font-size: 0.85rem; }
+    details.fl { display: inline; margin-left: 0.4rem; font-size: 0.85rem; }
+    details.fl summary { display: inline; cursor: pointer; color: #1565c0; text-decoration: underline; }
+    details.fl[open] { display: block; margin: 0.2rem 0 0; }
+    .ls.mini { padding: 0.15rem 0.45rem; }
+    .ls.mini .x { font-weight: normal; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    details.help { margin: 1rem 0; border: 1px solid #bbb; border-radius: 6px; padding: 0.4rem 0.75rem; }
+    details.help:not([open]) { width: fit-content; }
+    details.help summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; }
+    details.help summary::-webkit-details-marker { display: none; }
+    details.help li { margin-bottom: 0.3rem; }
+    .q { display: inline-flex; align-items: center; justify-content: center; flex: none;
+         width: 1.3rem; height: 1.3rem; border-radius: 50%; background: #222; color: #fff; font-weight: bold; font-size: 0.85rem; }
+
+    /* Source and the empty state */
+    .src { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 1rem 0;
+           padding: 0.6rem 0.75rem; background: var(--soft); border-radius: 6px; }
+    .src .info { flex: 1; min-width: 14rem; font-size: 0.9rem; }
+    .src .info b { font-size: 1rem; }
+    .btn { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.7rem; border: 1px solid #999;
+           border-radius: 4px; background: #fff; color: inherit; text-decoration: none; font-size: 0.9rem; cursor: pointer; }
+    .btn:hover { background: #eee; }
+    .btn.primary { background: #222; color: #fff; border-color: #222; }
+    .btn.primary:hover { background: #444; }
+    .menu { position: relative; }
+    .menu summary { list-style: none; }
+    .menu summary::-webkit-details-marker { display: none; }
+    .menu .items { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 15rem;
+                   background: #fff; border: 1px solid #bbb; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.15); padding: 0.3rem; }
+    .menu .items button, .menu .items label { display: flex; gap: 0.4rem; align-items: center; width: 100%; text-align: left;
+                   background: none; border: 0; padding: 0.45rem 0.6rem; border-radius: 4px; font-size: 0.9rem; cursor: pointer; box-sizing: border-box; }
+    .menu .items button:hover, .menu .items label:hover { background: #eee; }
+    .menu .items .danger { color: #b00020; }
+    .menu .items hr { border: 0; border-top: 1px solid #ddd; margin: 0.25rem 0; }
+
+    .drop { border: 2px dashed #aaa; border-radius: 10px; padding: 2.5rem 1rem; text-align: center; margin: 1rem 0; }
+    .drop.over { border-color: #222; background: var(--soft); }
+    .drop p { margin: 0.5rem 0; }
+
+    /* Filters */
+    .filters { margin: 0.5rem 0; }
+    .frow { display: flex; gap: 0.5rem; align-items: stretch; }
+    .frow input[type=search] { min-width: 0; padding: 0.5rem 0.65rem; border: 1px solid #999; border-radius: 6px; }
+    #ftoggle { display: none; }
+    .qwrap { position: relative; flex: 1; min-width: 0; display: flex; }
+    .qwrap input { flex: 1; font-size: 1rem; }
+    .sugg { position: absolute; left: 0; right: 0; top: calc(100% + 3px); z-index: 30; background: #fff; border: 1px solid #bbb;
+            border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.15); padding: 0.25rem; max-height: 60vh; overflow-y: auto; }
+    .sugg div { display: flex; gap: 0.5rem; align-items: baseline; padding: 0.45rem 0.6rem; border-radius: 4px; cursor: pointer; }
+    .sugg div[aria-selected=true], .sugg div:hover { background: #eef2f7; }
+    .sugg .k { flex: none; font-size: 0.72rem; color: #fff; background: #555; border-radius: 3px; padding: 0 0.35rem; min-width: 5.2rem; text-align: center; }
+    .sugg .k.t { background: #1565c0; } .sugg .k.r { background: #2e7d32; } .sugg .k.b { background: #6d4c41; } .sugg .k.x { background: #6a1b9a; }
+    .sugg .n { margin-left: auto; color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
+    .sugg .hint { color: var(--muted); font-size: 0.8rem; cursor: default; }
+    .presets { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; margin: 0.25rem 0 0.5rem; font-size: 0.85rem; }
+    .presets:empty { display: none; }
+    .presets .pl { color: var(--muted); margin-right: 0.15rem; }
+    .preset { display: inline-flex; align-items: stretch; border: 1px solid #999; border-radius: 999px; overflow: hidden; background: #fff; }
+    .preset button { border: 0; background: none; padding: 0.2rem 0.6rem; font-size: 0.85rem; }
+    .preset button + button { padding: 0.2rem 0.45rem 0.2rem 0.1rem; color: #888; }
+    .preset.on { background: #222; border-color: #222; }
+    .preset.on button { color: #fff; }
+    .preset button:first-child:hover { text-decoration: underline; }
+    .savep { border: 1px dashed #999; background: none; border-radius: 999px; padding: 0.2rem 0.6rem; font-size: 0.85rem; }
+    .hintbox { background: #f6f8fb; border: 1px solid #dde4ee; border-radius: 6px; padding: 0.4rem 0.6rem; font-size: 0.85rem; margin: 0.5rem 0; }
+    .fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem 0.75rem; margin-top: 0.6rem; }
+    .fgrid label { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+    .fgrid select { width: 100%; padding: 0.3rem 0.25rem; border: 1px solid #999; border-radius: 4px; background: #fff; color: var(--ink); }
+    .fgrid select.on { border-color: #222; outline: 1px solid #222; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+    .chips:empty { display: none; }
+    .fchip { display: inline-flex; align-items: center; gap: 0.3rem; background: #222; color: #fff; border: 0;
+             border-radius: 999px; padding: 0.2rem 0.6rem; font-size: 0.8rem; }
+    .fchip span { opacity: 0.7; }
+    .fchip.clear { background: none; color: #222; text-decoration: underline; padding: 0.2rem 0.3rem; }
+    @media (max-width: 700px) {
+      #ftoggle { display: inline-flex; }
+      .fgrid { display: none; grid-template-columns: 1fr 1fr; }
+      .filters.open .fgrid { display: grid; }
+    }
+
+    /* Toolbar */
+    .toolbar { position: sticky; top: 0; z-index: 10; background: #fff; display: flex; flex-wrap: wrap;
+               align-items: center; gap: 0.5rem 0.75rem; padding: 0.5rem 0; margin-top: 0.5rem; border-bottom: 1px solid var(--line); }
+    .nav { display: flex; gap: 0.25rem; align-items: center; }
+    .nav button { min-width: 2.2rem; padding: 0.3rem 0.5rem; border: 1px solid #999; border-radius: 4px; background: #fff; }
+    .nav button:hover { background: #eee; }
+    .label { font-weight: 600; flex: 1; min-width: 10rem; display: flex; align-items: center; gap: 0.4rem; }
+    .label input[type=date] { border: 1px solid transparent; background: none; padding: 0.1rem; width: 1.6rem; color: transparent; cursor: pointer; }
+    .label input[type=date]:hover { border-color: #999; border-radius: 4px; }
+    .label input[type=date]::-webkit-calendar-picker-indicator { margin: 0; cursor: pointer; }
+    .seg { display: inline-flex; border: 1px solid #999; border-radius: 6px; overflow: hidden; }
+    .seg button { border: 0; background: #fff; padding: 0.3rem 0.7rem; border-left: 1px solid #ccc; }
+    .seg button:first-child { border-left: 0; }
+    .seg button[aria-pressed=true] { background: #222; color: #fff; }
+    .seg .short { display: none; }
+    @media (max-width: 420px) { .seg .long { display: none; } .seg .short { display: inline; } }
+    @media (max-width: 700px) {
+      .toolbar { gap: 0.4rem; }
+      .label { order: -1; flex-basis: 100%; }
+      .seg { flex: 1; }
+      .seg button { flex: 1; padding: 0.35rem 0.2rem; font-size: 0.85rem; }
+    }
+    .summary { font-size: 0.85rem; color: var(--muted); margin: 0.5rem 0; }
+
+    /* Lesson card and chip */
+    .ls { position: relative; display: block; text-align: left; width: 100%; box-sizing: border-box; border: 0;
+          border-left: 4px solid var(--c, #888); background: var(--cb, #f2f2f2); border-radius: 5px;
+          padding: 0.3rem 0.45rem; font-size: 0.82rem; line-height: 1.3; color: var(--ink); min-width: 0; }
+    .ls:hover { filter: brightness(0.96); }
+    .ls .x { font-weight: 600; overflow-wrap: anywhere; }
+    .ls .m { color: #555; font-size: 0.76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ls.cont { border-left-style: dashed; opacity: 0.75; }
+    .bd { display: inline-block; font-size: 0.68rem; font-weight: 600; padding: 0 0.3rem; border-radius: 3px;
+          vertical-align: 1px; margin-left: 0.2rem; white-space: nowrap; }
+    .bd.online { background: #1565c0; color: #fff; }
+    .bd.hybrid { background: #fff; color: #1565c0; border: 1px solid #1565c0; }
+    .bd.ev { background: #757575; color: #fff; }
+    .chip { display: block; width: 100%; box-sizing: border-box; text-align: left; border: 0; border-left: 3px solid var(--c, #888);
+            background: var(--cb, #f2f2f2); border-radius: 3px; padding: 1px 4px; margin: 2px 0; font-size: 0.74rem;
+            line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+    .chip .rm { color: #666; }
+    .zb { display: inline-block; font-size: 0.62rem; font-weight: 700; line-height: 1; color: #fff; background: #1565c0;
+          border-radius: 2px; padding: 1px 2px; margin-left: 3px; vertical-align: 1px; }
+    .chip.cont { border-left-style: dashed; opacity: 0.7; }
+    .chip.dim { --c: #bbb; --cb: #ececec; color: #888; }
+    .more { display: block; background: none; border: 0; padding: 1px 4px; font-size: 0.74rem; color: #1565c0; text-decoration: underline; }
+
+    /* Day */
+    .slot { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid #eee; }
+    .slot .st { font-size: 0.85rem; color: var(--muted); }
+    .slot .st b { display: block; font-size: 1rem; color: var(--ink); }
+    .slot.now { background: linear-gradient(to right, #fff4f4, #fff 60%); }
+    .slot.now .st b { color: #c62828; }
+    .slot.now .st::after { content: "сейчас"; display: inline-block; margin-top: 0.2rem; font-size: 0.7rem; color: #fff;
+                           background: #c62828; border-radius: 3px; padding: 0 0.3rem; }
+    .slot.past { opacity: 0.6; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.4rem; align-content: start; }
+    .empty { color: #aaa; font-size: 0.85rem; padding-top: 0.2rem; }
+    @media (max-width: 700px) {
+      .slot { grid-template-columns: 3.6rem 1fr; gap: 0.5rem; }
+      .cards { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); }
+    }
+
+    /* Week */
+    .wk { display: grid; grid-template-columns: 4.2rem repeat(7, minmax(0, 1fr)); border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
+    .wk > div { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 3px; min-width: 0; }
+    .wk .h { position: sticky; top: var(--tb, 3rem); z-index: 2; background: var(--soft); text-align: center; font-size: 0.85rem; cursor: pointer; }
+    .wk .h.today { background: #222; color: #fff; }
+    .wk .t { font-size: 0.78rem; color: var(--muted); }
+    .wk .t b { display: block; color: var(--ink); font-size: 0.85rem; }
+    .wk .now { background: #fff4f4; }
+    .wk .off { background: #fafafa; }
+    .wl .wday { margin: 1rem 0 0.25rem; padding: 0.35rem 0.5rem; background: var(--soft); border-radius: 4px; font-weight: 600; cursor: pointer; }
+    .wl .wday.today { background: #222; color: #fff; }
+    .wl .wday.none { font-weight: normal; color: #999; background: none; padding: 0.2rem 0.5rem; margin: 0.3rem 0 0; }
+    .lrow { display: grid; grid-template-columns: 6.6rem 1fr auto; gap: 0.5rem; align-items: baseline; width: 100%; text-align: left;
+            border: 0; border-left: 4px solid var(--c, #888); background: var(--cb, #f2f2f2); border-radius: 4px;
+            padding: 0.45rem 0.5rem; margin: 3px 0; font-size: 0.9rem; color: var(--ink); }
+    .lrow .t { color: #555; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+    .lrow .x { font-weight: 600; overflow-wrap: anywhere; }
+    .lrow .rm { color: #444; font-size: 0.85rem; white-space: nowrap; }
+
+    /* Month */
+    .mo { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
+    .mo > div { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-height: 92px; padding: 3px; min-width: 0; }
+    .mo .wd { min-height: 0; text-align: center; background: var(--soft); font-size: 0.85rem; padding: 4px; }
+    .mo .other { background: #fafafa; color: #aaa; }
+    .mo .day { cursor: pointer; }
+    .mo .day:hover { background: #f8f8f8; }
+    .mo .num { font-size: 0.85rem; }
+    .mo .today .num { background: #222; color: #fff; padding: 0 4px; border-radius: 3px; }
+    .mo .cnt { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .mo .bar { height: 4px; border-radius: 2px; background: #222; opacity: 0.25; margin-top: 3px; }
+    .mo .nodata { color: #ccc; }
+    @media (max-width: 700px) {
+      .mo > div { min-height: 58px; }
+      .mo .chip { display: none; }
+      .mo .more { display: none; }
+    }
+
+    /* Rooms */
+    .rooms-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; }
+    table.rooms { border-collapse: collapse; width: 100%; font-size: 0.8rem; }
+    table.rooms th, table.rooms td { border: 1px solid #e3e3e3; padding: 2px; min-width: 6.5rem; vertical-align: top; }
+    table.rooms thead th { background: var(--soft); font-weight: 600; position: sticky; top: 0; z-index: 2; }
+    table.rooms thead th small { display: block; font-weight: normal; color: var(--muted); }
+    table.rooms th.rn { position: sticky; left: 0; z-index: 1; background: #fff; text-align: left; min-width: 5.5rem; max-width: 7rem; }
+    table.rooms thead th.rn { z-index: 3; background: var(--soft); }
+    table.rooms th.rn small { display: block; font-weight: normal; color: var(--muted); }
+    table.rooms tr.bh th { background: #e9e9e9; text-align: left; position: sticky; left: 0; }
+    table.rooms td.free { background: #f3fbf4; }
+    table.rooms .nowc { box-shadow: inset 0 0 0 2px #c62828; }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.8rem; color: var(--muted); margin: 0.5rem 0; }
+    .legend i { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 2px; vertical-align: -1px; margin-right: 0.25rem; border: 1px solid #ccc; }
+
+    /* Detail */
+    dialog#dlg { width: min(30rem, calc(100vw - 2rem)); max-height: calc(100vh - 3rem); border: 0; border-radius: 10px;
+                 padding: 0; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+    dialog#dlg::backdrop { background: rgba(0,0,0,0.35); }
+    .dt { border-top: 6px solid var(--c, #888); padding: 1rem 1.1rem 1.1rem; }
+    .dt h3 { margin: 0 2rem 0.2rem 0; font-size: 1.35rem; overflow-wrap: anywhere; }
+    .dt .when { margin: 0 0 0.75rem; color: #444; }
+    .dt .x-close { position: absolute; top: 0.6rem; right: 0.6rem; border: 0; background: none; font-size: 1.5rem; line-height: 1; padding: 0.2rem 0.5rem; }
+    .dt dl { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.3rem 0.75rem; margin: 0 0 0.75rem; font-size: 0.92rem; }
+    .dt dt { color: var(--muted); }
+    .dt dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+    .dt .zoom { background: #eef4fc; border-radius: 6px; padding: 0.6rem 0.75rem; margin-bottom: 0.75rem; font-size: 0.9rem; }
+    .dt .zoom .row { display: flex; flex-wrap: wrap; gap: 0.3rem 0.75rem; align-items: center; margin-top: 0.4rem; }
+    .dt .zoom code { font-size: 0.95rem; }
+    .dt .zoom .cp { border: 1px solid #9ab; background: #fff; border-radius: 3px; font-size: 0.75rem; padding: 0 0.35rem; }
+    .dt .quick { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .dt .quick button { border: 1px solid #999; background: #fff; border-radius: 999px; padding: 0.2rem 0.65rem; font-size: 0.82rem; }
+    .dt .quick button:hover { background: #eee; }
+    @media (max-width: 700px) {
+      dialog#dlg { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 12px 12px 0 0; max-height: 85vh; }
+      .dt dl { grid-template-columns: 7rem 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <img src="img/gch_logo.png" alt="Game Creation Hub logo" class="logo">
+
+  <a href="index.html">&larr; Game Creation Hub</a>
+
+  <h1>Raspis</h1>
+
+  <p>Недельное расписание в удобном виде: поиск и фильтры по корпусу, аудитории, преподавателю, курсу и программе; день, неделя, месяц и свободные аудитории.</p>
+
+  <details class="help">
+    <summary><span class="q" aria-hidden="true">?</span>Как пользоваться</summary>
+    <ol>
+      <li>Откройте файл недельного расписания: <b>.ods</b> (лучше) или <b>.csv</b>.
+        Можно перетащить его на страницу. Файл читается прямо в браузере и никуда не отправляется.
+        Страница запоминает его на этом устройстве; удалить — в меню «⋯».</li>
+      <li>Пришло новое недельное расписание — просто откройте и его. Оно добавится к уже открытым:
+        новые даты появятся, а даты, которые есть в обоих файлах, возьмутся из нового (исправленный файл заменяет старый).</li>
+      <li>Начните вводить в поиске код преподавателя, номер аудитории, корпус или код занятия — появятся подсказки,
+        выберите нужную. Enter ищет текст как есть (по коду, аудитории и заметкам; несколько слов — вместе).
+        Остальное — в фильтрах: корпус и этаж, аудитория, преподаватель, курс, программа, форма обучения, формат.</li>
+      <li>Нужный фильтр можно запомнить кнопкой «☆ Запомнить этот фильтр» — он появится вверху в строке «★ Мои».</li>
+      <li>Переключайте вид: <b>День</b>, <b>Неделя</b>, <b>Месяц</b> или <b>Аудитории</b> —
+        сетка «аудитория × пара» на день, свободные аудитории видны сразу.
+        Стрелки листают, «Сегодня» возвращает к текущей дате. Клавиши ← и → тоже листают.</li>
+      <li>Нажмите на занятие: откроется расшифровка кода, аудитория и данные Zoom, а также кнопки
+        «все занятия преподавателя», «вся неделя аудитории» и т. п.</li>
+      <li>Ссылку на страницу можно сохранить в закладки: фильтры и вид хранятся в адресе.
+        В меню «⋯» можно выгрузить выбранные занятия в календарь (.ics) или в таблицу (.csv).</li>
+    </ol>
+    <p>
+      Время — литовское (Europe/Vilnius). Код занятия: курс, затем первые три буквы фамилии
+      и первая буква имени преподавателя, затем код программы. <b>LR</b> в начале — заочная форма,
+      <b>MA</b> в конце — магистратура. В файле .ods онлайн-занятия обведены рамкой, и страница
+      показывает их меткой <span class="bd online">Zoom</span>; в .csv рамок нет.
+      Пожалуйста, не показывайте недельное расписание студентам.
+    </p>
+  </details>
+
+  <p id="demo-note" class="demo" hidden>
+    Демо: выдуманные данные. <a href="raspis.html">Открыть свой файл</a>
+  </p>
+
+  <input type="file" id="file" multiple accept=".ods,.csv,text/csv,application/vnd.oasis.opendocument.spreadsheet" hidden>
+
+  <div id="drop" class="drop" hidden>
+    <p><b>Перетащите сюда файл расписания</b> (.ods или .csv)</p>
+    <p><button type="button" class="btn primary" data-act="open">Выбрать файл</button></p>
+    <p class="note">Файл обрабатывается только в вашем браузере. <a href="raspis.html?demo">Посмотреть демо</a></p>
+  </div>
+
+  <p id="err" class="error" role="alert"></p>
+  <p id="ok" class="ok" role="status"></p>
+
+  <div id="app" hidden>
+
+    <div class="src">
+      <div class="info" id="src-info"></div>
+      <button type="button" class="btn" data-act="open">Открыть файл</button>
+      <details class="menu" id="menu">
+        <summary class="btn" aria-label="Ещё">⋯</summary>
+        <div class="items">
+          <button type="button" data-act="ics">📅 В календарь (.ics) — выбранные занятия</button>
+          <button type="button" data-act="csv">📄 Таблица (.csv) — выбранные занятия</button>
+          <hr>
+          <label><input type="checkbox" id="srccolors"> Цвета как в исходной таблице</label>
+          <hr>
+          <button type="button" data-act="forget" class="danger">Удалить данные с устройства</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="presets" id="presets"></div>
+
+    <div class="filters" id="filters">
+      <div class="frow">
+        <div class="qwrap">
+          <input type="search" id="q" placeholder="Преподаватель, аудитория, корпус, код…" aria-label="Поиск"
+                 autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="sugg" aria-expanded="false">
+          <div class="sugg" id="sugg" role="listbox" hidden></div>
+        </div>
+        <button type="button" class="btn" id="ftoggle" aria-expanded="false">Фильтры <span id="fcount"></span></button>
+      </div>
+      <div class="fgrid">
+        <label>Корпус <select id="f-b"></select></label>
+        <label>Аудитория <select id="f-r"></select></label>
+        <label>Преподаватель <select id="f-t"></select></label>
+        <label>Курс <select id="f-c"></select></label>
+        <label>Программа <select id="f-p"></select></label>
+        <label>Форма <select id="f-f"></select></label>
+        <label>Формат <select id="f-o"></select></label>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="toolbar" id="tb">
+      <div class="nav">
+        <button type="button" id="prev" aria-label="Назад">&lsaquo;</button>
+        <button type="button" id="today">Сегодня</button>
+        <button type="button" id="next" aria-label="Вперёд">&rsaquo;</button>
+      </div>
+      <div class="label"><span id="label"></span><input type="date" id="jump" aria-label="Перейти к дате"></div>
+      <div class="seg" role="group" aria-label="Вид">
+        <button type="button" data-view="day">День</button>
+        <button type="button" data-view="week">Неделя</button>
+        <button type="button" data-view="month">Месяц</button>
+        <button type="button" data-view="rooms"><span class="long">Аудитории</span><span class="short">Ауд.</span></button>
+      </div>
+    </div>
+
+    <p class="summary" id="summary"></p>
+    <div id="view"></div>
+  </div>
+
+  <dialog id="dlg"><div class="dt" id="dt"></div></dialog>
+
+<script>
+'use strict';
+
+// ================================================================ Constants
+
+const TZ = 'Europe/Vilnius';
+const STORE_DATA = 'raspis.sources.v1';
+const STORE_PRESETS = 'raspis.presets.v1';
+const STORE_UI = 'raspis.ui.v1';
+const WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+const WDL = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'];
+const MON = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+const MON_G = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const FORMS = { HR: 'Очная (HR)', LR: 'Заочная (LR)', MA: 'Магистратура (MA)', ev: 'Прочее (мероприятия)' };
+const FORMATS = { room: 'В аудитории', online: 'Онлайн (Zoom)', hybrid: 'Аудитория + Zoom' };
+// Program colors: [stripe, tint].
+const PCOL = {
+  1: ['#1e88e5', '#e3f0fc'], 2: ['#43a047', '#e6f4e7'], 3: ['#fb8c00', '#fff0dc'], 4: ['#8e24aa', '#f4e6f7'],
+  5: ['#00acc1', '#ddf5f8'], 6: ['#d81b60', '#fce6ee'], 7: ['#c49a00', '#fdf6d6'], 8: ['#6d4c41', '#efe8e5'],
+  9: ['#3949ab', '#e6e8f6'], MA: ['#5e35b1', '#ece6f6'], SMD: ['#7cb342', '#eef6e3'], ev: ['#757575', '#efefef'],
+};
+
+// ================================================================ Small helpers
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const norm = s => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+const plural = (n, one, few, many) => {
+  const a = n % 10, b = n % 100;
+  return n + ' ' + (a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many);
+};
+const lessonsWord = n => plural(n, 'занятие', 'занятия', 'занятий');
+
+const D = {
+  parse: s => new Date(s + 'T00:00:00Z'),
+  str: d => d.toISOString().slice(0, 10),
+  add: (s, n) => D.str(new Date(D.parse(s).getTime() + n * 86400000)),
+  dow: s => (D.parse(s).getUTCDay() + 6) % 7,
+  monday: s => D.add(s, -D.dow(s)),
+  addMonths: (s, n) => { const d = D.parse(s); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n); return D.str(d); },
+  dm: s => s.slice(8, 10) + '.' + s.slice(5, 7),
+  long: s => { const d = D.parse(s); return d.getUTCDate() + ' ' + MON_G[d.getUTCMonth()]; },
+};
+
+/** Date and time in Vilnius, whatever the device time zone is. */
+function vilnius() {
+  const p = new Intl.DateTimeFormat('sv-SE', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+  return { date: p.slice(0, 10), time: p.slice(11, 16) };
+}
+
+// ================================================================ Reading files
+
+/** Minimal ZIP reader: returns the named entries as text. */
+async function unzipText(buf, names) {
+  const dv = new DataView(buf);
+  let e = buf.byteLength - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('Файл не похож на .ods (это не ZIP-архив).');
+  const count = dv.getUint16(e + 10, true);
+  let p = dv.getUint32(e + 16, true);
+  const out = {};
+  const dec = new TextDecoder();
+  for (let i = 0; i < count; i++) {
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    const lho = dv.getUint32(p + 42, true);
+    const name = dec.decode(new Uint8Array(buf, p + 46, nlen));
+    p += 46 + nlen + xlen + clen;
+    if (!names.includes(name)) continue;
+    const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+    const data = new Uint8Array(buf, start, csize);
+    if (method === 0) out[name] = dec.decode(data);
+    else if (method === 8) {
+      const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      out[name] = await new Response(stream).text();
+    } else throw new Error('Неизвестное сжатие в .ods');
+  }
+  return out;
+}
+
+const NS = {
+  table: 'urn:oasis:names:tc:opendocument:xmlns:table:1.0',
+  office: 'urn:oasis:names:tc:opendocument:xmlns:office:1.0',
+  style: 'urn:oasis:names:tc:opendocument:xmlns:style:1.0',
+  fo: 'urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0',
+  text: 'urn:oasis:names:tc:opendocument:xmlns:text:1.0',
+};
+const MAX_COLS = 200, MAX_ROWS = 3000;
+
+function pText(node) {
+  let s = '';
+  for (const ch of node.childNodes) {
+    if (ch.nodeType === 3) s += ch.nodeValue;
+    else if (ch.nodeType === 1) {
+      if (ch.localName === 's') s += ' '.repeat(+ch.getAttributeNS(NS.text, 'c') || 1);
+      else if (ch.localName === 'tab') s += ' ';
+      else if (ch.localName === 'line-break') s += '\n';
+      else if (ch.localName !== 'annotation') s += pText(ch);
+    }
+  }
+  return s;
+}
+
+/** Turns an .ods content.xml into a list of sheets, each a grid of cells {t, n, bg, bd}. */
+function odsSheets(xml) {
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('Не удалось прочитать .ods');
+  const styles = {};
+  const on = v => !!v && v !== 'none' && !/^0(\.0+)?[a-z]*\s/.test(v);
+  for (const st of doc.getElementsByTagNameNS(NS.style, 'style')) {
+    const s = {};
+    for (const c of st.children) {
+      const a = n => c.getAttributeNS(NS.fo, n);
+      if (c.localName === 'table-cell-properties') {
+        const bg = a('background-color');
+        if (bg && bg !== 'transparent') s.bg = bg;
+        s.bd = on(a('border')) || ['border-top', 'border-bottom', 'border-left', 'border-right'].filter(n => on(a(n))).length >= 3;
+      }
+    }
+    styles[st.getAttributeNS(NS.style, 'name')] = s;
+  }
+  const sheets = [];
+  for (const t of doc.getElementsByTagNameNS(NS.table, 'table')) {
+    const rows = [];
+    for (const row of t.getElementsByTagNameNS(NS.table, 'table-row')) {
+      const cells = [];
+      for (const cell of row.children) {
+        if (cell.localName !== 'table-cell' && cell.localName !== 'covered-table-cell') continue;
+        let text = '', note = '';
+        for (const ch of cell.children) {
+          if (ch.localName === 'p') text += (text ? '\n' : '') + pText(ch);
+          else if (ch.localName === 'annotation') {
+            note = [...ch.getElementsByTagNameNS(NS.text, 'p')].map(pText).join('\n');
+          }
+        }
+        const st = styles[cell.getAttributeNS(NS.table, 'style-name')] || {};
+        const d = { t: text.trim(), n: note.trim(), bg: st.bg || '', bd: !!st.bd };
+        const rep = Math.min(+cell.getAttributeNS(NS.table, 'number-columns-repeated') || 1, MAX_COLS - cells.length);
+        for (let i = 0; i < rep; i++) cells.push(d);
+        if (cells.length >= MAX_COLS) break;
+      }
+      const empty = !cells.some(c => c.t);
+      const rep = Math.min(+row.getAttributeNS(NS.table, 'number-rows-repeated') || 1, empty ? 1 : 50);
+      for (let i = 0; i < rep && rows.length < MAX_ROWS; i++) rows.push(cells);
+    }
+    sheets.push({ name: t.getAttributeNS(NS.table, 'name'), rows });
+  }
+  return sheets;
+}
+
+function csvGrid(text) {
+  text = text.replace(/^\uFEFF/, '');
+  const firstLine = text.slice(0, text.indexOf('\n') + 1 || undefined);
+  const sep = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+  const rows = [];
+  let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === sep) { row.push(f); f = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(f); rows.push(row); row = []; f = '';
+    } else f += ch;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows.map(r => r.map(t => ({ t: t.trim(), n: '', bg: '', bd: false })));
+}
+
+async function readFile(name, buf) {
+  if (/\.csv$/i.test(name)) return extract(csvGrid(new TextDecoder().decode(buf)), name, 'csv');
+  const files = await unzipText(buf, ['content.xml']);
+  if (!files['content.xml']) throw new Error('В архиве нет content.xml: это не .ods?');
+  let lastErr;
+  for (const sh of odsSheets(files['content.xml'])) {
+    try { return extract(sh.rows, name, 'ods'); } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error('В файле нет листов с расписанием');
+}
+
+// ================================================================ Grid → data
+
+const TIME_RE = /^(\d{1,2})[:.](\d{2})\s*[-–—]\s*(\d{1,2})[:.](\d{2})$/;
+const DATE_RE = /^(\d{1,2})[/.](\d{1,2})(?:[/.](\d{2,4}))?/;
+const NOTE_TIME_RE = /(\d{1,2})[.:](\d{2})\s*[-–—]\s*(\d{1,2})[.:](\d{2})/;
+const pad = n => String(n).padStart(2, '0');
+const hm = (h, m) => pad(+h) + ':' + pad(+m);
+
+function shortBuilding(name) {
+  const paren = (name.match(/\(([^)]*)\)/) || [])[1] || '';
+  const base = /\d/.test(paren) ? paren : name.replace(/\([^)]*\)/, '');
+  const m = base.match(/([\p{L}][\p{L}.-]*)[^\d]*?(\d+\w?)/u);
+  return m ? m[1] + ' ' + m[2] : base.trim();
+}
+
+/** "Savanorių pr. 28 (II этаж)" → building "Savanorių pr. 28", floor "II". */
+function splitFloor(header) {
+  const m = header.match(/\(?\s*([IVX]+|\d+)\s*(этаж|эт\.?|floor|aukštas)\s*\)?/i);
+  if (!m) return { name: header.trim(), fl: '' };
+  return { name: header.replace(m[0], '').replace(/[\s,·-]+$/, '').trim(), fl: m[1].toUpperCase() };
+}
+
+/** Splits a lesson code into course, teacher, program and form. See the "info" sheet of the source. */
+function parseCode(raw) {
+  const out = { k: 'event', c: [], t: [], p: [], f: [], g: '', a: '' };
+  const s = raw.replace(/\s+/g, ' ').trim().replace(/[МM][АA](?![\p{L}])/gu, 'MA');
+  const add = (arr, v) => { if (v && !arr.includes(v)) arr.push(v); };
+  const parts = s.split(/\/(?=LR|\d)/);
+  parts.forEach((part, i) => {
+    let m = part.match(/^(LR|Z)?(\d)?(\p{L}+?(?:\/\p{L}+?)*)(\d|MA|SMD)(.*)$/u);
+    if (m && (m[1] || m[2]) && !/\s/.test(m[3])) {
+      out.k = 'class';
+      add(out.c, m[2]);
+      m[3].split('/').forEach(t => {
+        t = t.toLowerCase();
+        if (t === 'а') t = 'a'; // Cyrillic and Latin "a" are the same code
+        add(out.t, t);
+      });
+      if (m[4] !== 'MA') add(out.p, m[4]);
+      add(out.f, m[1] === 'LR' ? 'LR' : m[4] === 'MA' ? 'MA' : 'HR');
+      if (i === 0) out.g = m[5].trim();
+      return;
+    }
+    m = part.match(/^(LR)?(\d)(\p{Lu}{2,})(\.\S+)?$/u);
+    if (m) {
+      out.k = 'class';
+      add(out.c, m[2]);
+      out.a = m[3];
+      add(out.f, m[1] ? 'LR' : 'HR');
+      if (i === 0) out.g = m[4] || '';
+      return;
+    }
+    if (/^LR/.test(part)) add(out.f, 'LR');
+  });
+  return out;
+}
+
+function formatOf(notes, room, bordered) {
+  const n = notes.join('\n');
+  if (/(zoom\s*only|only\s*online|только\s*онлайн)/i.test(n)) return 'online';
+  if (/(auditorium|аудитор\S*)\s*\+\s*zoom|zoom\s*\+\s*(auditorium|аудитор)/i.test(n)) return 'hybrid';
+  if (room.virtual || bordered) return 'online';
+  if (/^\s*zoom\b/i.test(n)) return 'online';
+  return 'room';
+}
+
+function guessYear(fileName) {
+  const m = String(fileName).match(/(20\d\d)\s*[-–_]\s*(20\d\d)/);
+  if (m) return { first: +m[1], second: +m[2] };
+  const now = vilnius().date;
+  const y = +now.slice(0, 4), mo = +now.slice(5, 7);
+  const first = mo >= 8 ? y : y - 1;
+  return { first, second: first + 1 };
+}
+
+/** Reads the weekly schedule grid: header rows with rooms and Zoom, then a block of slot rows per day. */
+function extract(grid, fileName, kind) {
+  const EMPTY = { t: '', n: '', bg: '', bd: false };
+  const at = (r, c) => (grid[r] && grid[r][c]) || EMPTY;
+  let first = -1;
+  for (let r = 0; r < grid.length && first < 0; r++) if (DATE_RE.test(at(r, 0).t) && TIME_RE.test(at(r, 1).t)) first = r;
+  if (first < 0) throw new Error('Не нашёл строк расписания: в первом столбце должна быть дата (23/11 …), во втором — время пары (08:30-10:00).');
+  const width = Math.max(...grid.slice(0, first + 50).map(r => r.length));
+  let endCol = width;
+  for (let c = width - 1; c > 1; c--) if (TIME_RE.test(at(first, c).t)) { endCol = c; break; }
+
+  const findRow = re => { for (let r = 0; r < first; r++) if (re.test(at(r, 0).t) || re.test(at(r, 1).t)) return r; return -1; };
+  const roomRow = findRow(/^(аудитор|room|auditor)/i);
+  const hostRow = findRow(/host\s*key/i);
+  const linkRow = findRow(/^[cс]?сылк|^link/i);
+  const idRow = findRow(/идентификатор|meeting\s*id/i);
+  const passRow = findRow(/код доступа|passcode|password/i);
+  const accRow = hostRow > 0 ? hostRow - 1 : -1;
+  const capRow = roomRow > 0 ? roomRow - 1 : -1;
+
+  const year = guessYear(fileName);
+  const buildings = [];
+  const bIndex = {};
+  const building = name => {
+    if (!(name in bIndex)) {
+      bIndex[name] = buildings.length;
+      buildings.push({ id: 'b' + buildings.length, name, short: name === 'Онлайн' ? 'Онлайн' : shortBuilding(name) });
+    }
+    return buildings[bIndex[name]];
+  };
+
+  // Columns: a room (or a Zoom-only account) each.
+  const cols = [];
+  let curB = null;
+  for (let c = 2; c < endCol; c++) {
+    const bt = at(0, c).t;
+    if (bt && c > 1) curB = bt;
+    const name = roomRow >= 0 ? at(roomRow, c).t : '';
+    const acc = accRow >= 0 ? at(accRow, c).t : '';
+    let hasData = false;
+    for (let r = first; r < grid.length && !hasData; r++) if (at(r, c).t) hasData = true;
+    if (!name && !acc && !hasData) continue;
+    const virtual = !name;
+    const place = virtual ? { name: 'Онлайн', fl: '' } : splitFloor(curB || 'Без корпуса');
+    const b = building(place.name);
+    const zoom = acc || (linkRow >= 0 && at(linkRow, c).t) ? {
+      acc, link: linkRow >= 0 ? at(linkRow, c).t : '', mid: idRow >= 0 ? at(idRow, c).t : '',
+      pass: passRow >= 0 ? at(passRow, c).t : '', host: hostRow >= 0 ? at(hostRow, c).t : '',
+    } : null;
+    cols.push({
+      c, room: {
+        id: b.id + ':' + place.fl + ':' + (name || acc || 'col' + c), b: b.id, fl: place.fl, name: name || (acc ? 'Zoom ' + acc : 'Колонка ' + (c + 1)),
+        cap: capRow >= 0 ? at(capRow, c).t : '', kind: (capRow >= 0 && at(capRow, c).n) || (roomRow >= 0 && at(roomRow, c).n) || '',
+        virtual, zoom,
+      },
+    });
+  }
+  const rooms = [];
+  const roomIdx = {};
+  cols.forEach(col => {
+    if (col.room.id in roomIdx) col.room.id += '#' + col.c; // two columns with the same room name
+    roomIdx[col.room.id] = rooms.length;
+    col.ri = rooms.length;
+    rooms.push(col.room);
+  });
+
+  // Days and slots.
+  const slots = [];
+  const slotOf = {};
+  const days = []; // {d, rows: [{r, si}]}
+  let cur = null;
+  for (let r = first; r < grid.length; r++) {
+    const dm = at(r, 0).t.match(DATE_RE);
+    if (dm) {
+      const mo = +dm[2];
+      let y = dm[3] ? +dm[3] : (mo >= 8 ? year.first : year.second);
+      if (y < 100) y += 2000;
+      cur = { d: y + '-' + pad(mo) + '-' + pad(+dm[1]), rows: [] };
+      days.push(cur);
+    }
+    const tm = at(r, 1).t.match(TIME_RE);
+    if (!tm || !cur) continue;
+    const key = hm(tm[1], tm[2]) + '-' + hm(tm[3], tm[4]);
+    if (!(key in slotOf)) { slotOf[key] = slots.length; slots.push({ s: hm(tm[1], tm[2]), e: hm(tm[3], tm[4]) }); }
+    cur.rows.push({ r, si: slotOf[key] });
+  }
+  // Keep slots in time order.
+  const order = slots.map((s, i) => i).sort((a, b) => slots[a].s.localeCompare(slots[b].s));
+  const remap = {};
+  order.forEach((old, i) => { remap[old] = i; });
+  const sortedSlots = order.map(i => slots[i]);
+  days.forEach(day => day.rows.forEach(x => { x.si = remap[x.si]; }));
+
+  // Cells → lessons; the same text in a column on following slots is one lesson.
+  const lessons = [];
+  for (const day of days) {
+    const rowsBySlot = [...day.rows].sort((a, b) => a.si - b.si);
+    for (const col of cols) {
+      let run = null;
+      const flush = () => {
+        if (!run) return;
+        const room = rooms[col.ri];
+        const notes = [...new Set(run.cells.flatMap(x => x.n.split('\n')).map(x => x.trim()).filter(Boolean))];
+        let s = sortedSlots[run.a].s, e = sortedSlots[run.b].e;
+        const nt = notes.join('\n').match(NOTE_TIME_RE);
+        if (nt) { s = hm(nt[1], nt[2]); e = hm(nt[3], nt[4]); }
+        const shifted = s !== sortedSlots[run.a].s || e !== sortedSlots[run.b].e;
+        const pc = parseCode(run.text);
+        const bg = (run.cells.find(x => x.bg && x.bg.toLowerCase() !== '#ffffff') || {}).bg || '';
+        lessons.push(Object.assign({
+          id: day.d.replace(/-/g, '') + '-' + col.c + '-' + run.a,
+          d: day.d, s, e, sl: [run.a, run.b], sh: shifted, r: col.ri, x: run.text,
+          o: formatOf(notes, room, run.cells.some(x => x.bd)), n: notes.join('\n'), bg,
+        }, pc));
+        run = null;
+      };
+      for (const { r, si } of rowsBySlot) {
+        const cell = at(r, col.c);
+        if (run && cell.t === run.text && si === run.b + 1) { run.b = si; run.cells.push(cell); continue; }
+        flush();
+        if (cell.t) run = { text: cell.t, a: si, b: si, cells: [cell] };
+      }
+      flush();
+    }
+  }
+  if (!lessons.length) throw new Error('Файл прочитан, но занятий в нём не нашлось.');
+  const dates = [...new Set(days.map(d => d.d))].sort();
+  return {
+    v: 1, kind, file: String(fileName).replace(/^.*[\\/]/, ''), title: at(0, 0).t || '', imported: new Date().toISOString(),
+    from: dates[0], to: dates[dates.length - 1], days: dates, slots: sortedSlots, buildings, rooms, lessons,
+  };
+}
+
+// ================================================================ Demo data
+
+function demoData() {
+  let seed = 7;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const slots = [['08:30', '10:00'], ['10:10', '11:40'], ['11:50', '13:20'], ['13:30', '15:00'],
+    ['15:10', '16:40'], ['16:50', '18:20'], ['18:30', '20:00'], ['20:10', '21:40']].map(([s, e]) => ({ s, e }));
+  const buildings = [
+    { id: 'b0', name: 'Онлайн', short: 'Онлайн' },
+    { id: 'b1', name: 'Корпус A (Пример g. 1)', short: 'Пример 1' },
+    { id: 'b2', name: 'Корпус B (Образцовая g. 2, II этаж)', short: 'Образцовая 2' },
+  ];
+  const rooms = [{ id: 'b0:Z1', b: 'b0', name: 'Zoom DEMO1', cap: '', kind: '', virtual: true,
+    zoom: { acc: 'DEMO1', link: 'https://zoom.us/j/0000000001', mid: '000 0000 0001', pass: '000000', host: '000000' } }];
+  ['101', '102', '103', '104', '105', '106'].forEach((n, i) => rooms.push({ id: 'b1:' + n, b: 'b1', name: n, cap: String(15 + i * 5),
+    kind: i === 2 ? 'компьютерный класс' : '', virtual: false,
+    zoom: i < 3 ? { acc: 'DEMO' + (i + 2), link: 'https://zoom.us/j/000000000' + (i + 2), mid: '000 0000 000' + (i + 2), pass: '000000', host: '000000' } : null }));
+  ['201', '202', '203', '204', '205'].forEach((n, i) => rooms.push({ id: 'b2:' + n, b: 'b2', name: n, cap: String(20 + i * 4), kind: '', virtual: false, zoom: null }));
+  const teachers = ['иван', 'петп', 'сидс', 'козм', 'новн', 'морм', 'волв', 'лебл', 'семс', 'егое', 'павп', 'фроф'];
+  const groups = ['', '', '', '.1', '.2', 'A', 'B', '.Lc', '.Pr1'];
+  const events = ['Open lecture', 'Debate club', 'Консультация', 'Game Jam', 'Career Centre'];
+  const from = D.add(D.monday(vilnius().date), -7);
+  const lessons = [];
+  for (let i = 0; i < 28; i++) {
+    const d = D.add(from, i);
+    const dow = D.dow(d);
+    if (dow === 6) continue;
+    rooms.forEach((room, ri) => {
+      for (let si = 0; si < slots.length; si++) {
+        const busy = dow === 5 ? 0.15 : si >= 6 ? 0.35 : 0.5;
+        if (rnd() > busy) continue;
+        const len = rnd() < 0.45 && si < slots.length - 1 ? 2 : 1;
+        let x;
+        if (rnd() < 0.07) x = pick(events);
+        else {
+          const lr = si >= 6 && rnd() < 0.7, ma = !lr && rnd() < 0.15;
+          x = (lr ? 'LR' : '') + (1 + Math.floor(rnd() * 4)) + pick(teachers) + (ma ? 'MA' : 1 + Math.floor(rnd() * 9)) + pick(groups);
+        }
+        const online = room.virtual || rnd() < 0.12;
+        lessons.push(Object.assign({ id: 'demo' + lessons.length, d, s: slots[si].s, e: slots[si + len - 1].e, sl: [si, si + len - 1], sh: false,
+          r: ri, x, o: online ? 'online' : rnd() < 0.05 ? 'hybrid' : 'room', n: '', bg: '' }, parseCode(x)));
+        si += len - 1;
+      }
+    });
+  }
+  const days = [...Array(28)].map((_, i) => D.add(from, i));
+  return { v: 1, kind: 'demo', file: 'демо', title: 'Демо', imported: new Date().toISOString(),
+    from, to: D.add(from, 27), days, slots, buildings, rooms, lessons };
+}
+
+// ================================================================ State
+
+let SOURCES = [];   // the files as read, oldest first
+let DATA = null;    // all files merged into one schedule
+let BY_DATE = new Map();
+const BY_ID = new Map();
+const DEMO = new URLSearchParams(location.search).has('demo');
+const st = { v: 'day', d: '', q: '', b: '', r: '', t: '', c: '', p: '', f: '', o: '', col: '' };
+const FKEYS = ['b', 'r', 't', 'c', 'p', 'f', 'o'];
+
+/**
+ * Merges the files into one schedule. Every file covers a set of dates; for each date the file
+ * opened last wins, so a corrected or a next weekly schedule simply replaces the same dates.
+ * Rooms are matched by building and room name; Zoom data stays per file, because it changes every period.
+ */
+function merge(sources) {
+  const owner = new Map();
+  sources.forEach((s, si) => s.days.forEach(d => owner.set(d, si)));
+  const slotKeys = new Map();
+  sources.forEach(s => s.slots.forEach(x => slotKeys.set(x.s + '-' + x.e, x)));
+  const slots = [...slotKeys.values()].sort((a, b) => a.s.localeCompare(b.s) || a.e.localeCompare(b.e));
+  const slotIdx = new Map(slots.map((x, i) => [x.s + '-' + x.e, i]));
+  const buildings = [], bByName = {}, rooms = [], rByKey = {}, lessons = [];
+  sources.forEach((s, si) => {
+    const bmap = {};
+    s.buildings.forEach(b => {
+      if (!(b.name in bByName)) { bByName[b.name] = buildings.length; buildings.push({ id: 'b' + buildings.length, name: b.name, short: b.short }); }
+      bmap[b.id] = buildings[bByName[b.name]].id;
+    });
+    const rmap = s.rooms.map(r => {
+      const key = bmap[r.b] + ':' + (r.fl || '') + ':' + r.name;
+      if (!(key in rByKey)) { rByKey[key] = rooms.length; rooms.push({ id: key, b: bmap[r.b], fl: r.fl || '', name: r.name, cap: '', kind: '', virtual: r.virtual }); }
+      const R = rooms[rByKey[key]];
+      if (r.cap) R.cap = r.cap;
+      if (r.kind) R.kind = r.kind;
+      return rByKey[key];
+    });
+    const smap = s.slots.map(x => slotIdx.get(x.s + '-' + x.e));
+    for (const l of s.lessons) {
+      if (owner.get(l.d) !== si) continue;
+      lessons.push(Object.assign({}, l, { r: rmap[l.r], sl: [smap[l.sl[0]], smap[l.sl[1]]], z: s.rooms[l.r].zoom, src: si }));
+    }
+  });
+  const days = [...owner.keys()].sort();
+  // Rooms in building order, so lists and the room grid stay grouped.
+  const bPos = id => buildings.findIndex(x => x.id === id);
+  const order = rooms.map((r, i) => i).sort((a, b) => bPos(rooms[a].b) - bPos(rooms[b].b) ||
+    floorNum(rooms[a].fl) - floorNum(rooms[b].fl) || a - b);
+  const pos = new Map(order.map((old, i) => [old, i]));
+  lessons.forEach(l => { l.r = pos.get(l.r); });
+  return { from: days[0], to: days[days.length - 1], covered: new Set(days), slots, buildings, rooms: order.map(i => rooms[i]), lessons, sources };
+}
+
+function setSources(sources) {
+  SOURCES = sources;
+  DATA = merge(sources);
+  BY_DATE = new Map();
+  BY_ID.clear();
+  const bName = Object.fromEntries(DATA.buildings.map(b => [b.id, b.name]));
+  for (const l of DATA.lessons) {
+    const room = DATA.rooms[l.r];
+    l._s = norm([l.x, l.t.join(' '), l.a, room.name, bName[room.b], l.n, l.z && l.z.acc].join(' '));
+    if (!BY_DATE.has(l.d)) BY_DATE.set(l.d, []);
+    BY_DATE.get(l.d).push(l);
+    BY_ID.set(l.id, l);
+  }
+  for (const list of BY_DATE.values()) list.sort((a, b) => a.sl[0] - b.sl[0] || a.r - b.r);
+}
+
+/** Adds a file: drops older files whose dates the new one fully covers. */
+function addSource(sources, data) {
+  const mine = new Set(data.days);
+  const kept = sources.filter(s => !s.days.every(d => mine.has(d)));
+  const replaced = sources.length - kept.length;
+  const partly = kept.filter(s => s.days.some(d => mine.has(d))).length;
+  return { list: [...kept, data], replaced, partly };
+}
+
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  let any = false;
+  for (const k of Object.keys(st)) if (h.has(k)) { st[k] = h.get(k); any = true; }
+  return any;
+}
+
+function writeHash() {
+  const h = new URLSearchParams();
+  for (const [k, v] of Object.entries(st)) if (v && !(k === 'v' && v === 'day')) h.set(k, v);
+  const s = h.toString();
+  history.replaceState(null, '', location.pathname + location.search + (s ? '#' + s : ''));
+  try { localStorage.setItem(STORE_UI, s); } catch (e) { /* private mode */ }
+}
+
+function matches(l, ex) {
+  const F = st;
+  const room = DATA.rooms[l.r];
+  if (F.b && ex !== 'b' && !placeOk(room, F.b)) return false;
+  if (F.r && ex !== 'r' && room.id !== F.r) return false;
+  if (F.t && ex !== 't' && !l.t.includes(F.t)) return false;
+  if (F.c && ex !== 'c' && !l.c.includes(F.c)) return false;
+  if (F.p && ex !== 'p' && !(F.p === 'MA' ? l.f.includes('MA') : l.p.includes(F.p))) return false;
+  if (F.f && ex !== 'f' && !(F.f === 'ev' ? l.k === 'event' : l.f.includes(F.f))) return false;
+  if (F.o && ex !== 'o' && l.o !== F.o) return false;
+  if (F.q && ex !== 'q') {
+    for (const w of norm(F.q).split(' ')) if (w && !l._s.includes(w)) return false;
+  }
+  return true;
+}
+function placeOk(room, v) {
+  const [id, fl] = v.split('|');
+  return room.b === id && (!fl || room.fl === fl);
+}
+const ROMAN = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10 };
+function floorNum(fl) { return fl ? (ROMAN[fl] || +fl || 99) : 0; }
+function floorsOf(bid) {
+  return [...new Set(DATA.rooms.filter(r => r.b === bid && r.fl).map(r => r.fl))].sort((a, b) => floorNum(a) - floorNum(b));
+}
+const anyFilter = () => FKEYS.some(k => st[k]) || !!st.q.trim();
+
+function colorOf(l) {
+  if (st.col && l.bg) return `--c:${shade(l.bg)};--cb:${l.bg}`;
+  const key = l.k === 'event' ? 'ev' : l.f.includes('MA') && !l.p.length ? 'MA' : (l.p[0] || 'ev');
+  const [c, cb] = PCOL[key] || PCOL.ev;
+  return `--c:${c};--cb:${cb}`;
+}
+function shade(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = v => Math.max(0, Math.round(v * 0.6)).toString(16).padStart(2, '0');
+  return '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255);
+}
+
+// ================================================================ Filters UI
+
+function options(sel, items, value, allLabel) {
+  sel.innerHTML = `<option value="">${esc(allLabel)}</option>` + items.map(it =>
+    it.group ? `<optgroup label="${esc(it.group)}">${it.items.map(opt).join('')}</optgroup>` : opt(it)).join('');
+  function opt(it) { return `<option value="${esc(it.v)}"${it.v === value ? ' selected' : ''}>${esc(it.l)}${it.n != null ? ' · ' + it.n : ''}</option>`; }
+  sel.value = value;
+  sel.classList.toggle('on', !!value);
+}
+
+/** Option counts follow the other filters, so a choice never leads to an empty list. */
+function buildFilters() {
+  const count = (key, fn) => {
+    const m = new Map();
+    for (const l of DATA.lessons) if (matches(l, key)) for (const v of fn(l)) m.set(v, (m.get(v) || 0) + 1);
+    return m;
+  };
+  const cb = count('b', l => { const r = DATA.rooms[l.r]; return r.fl ? [r.b, r.b + '|' + r.fl] : [r.b]; });
+  const bItems = [];
+  for (const b of DATA.buildings) {
+    bItems.push({ v: b.id, l: b.name, n: cb.get(b.id) || 0 });
+    for (const fl of floorsOf(b.id)) bItems.push({ v: b.id + '|' + fl, l: '  ' + b.short + ', ' + fl + ' этаж', n: cb.get(b.id + '|' + fl) || 0 });
+  }
+  options($('f-b'), bItems, st.b, 'Все корпуса');
+
+  const cr = count('r', l => [DATA.rooms[l.r].id]);
+  const groups = [];
+  for (const b of DATA.buildings) {
+    for (const fl of floorsOf(b.id).concat(floorsOf(b.id).length ? [] : [''])) {
+      const items = DATA.rooms.filter(r => r.b === b.id && r.fl === fl && (!st.b || placeOk(r, st.b)))
+        .map(r => ({ v: r.id, l: r.name, n: cr.get(r.id) || 0 }));
+      if (items.length) groups.push({ group: b.short + (fl ? ' · ' + fl + ' эт.' : ''), items });
+    }
+  }
+  options($('f-r'), groups, st.r, 'Все аудитории');
+
+  const ct = count('t', l => l.t);
+  if (st.t && !ct.has(st.t)) ct.set(st.t, 0);
+  options($('f-t'), [...ct.keys()].sort((a, b) => a.localeCompare(b, 'ru')).map(t => ({ v: t, l: t, n: ct.get(t) })), st.t, 'Все');
+
+  const cc = count('c', l => l.c);
+  options($('f-c'), [...cc.keys()].sort().map(c => ({ v: c, l: c + ' курс', n: cc.get(c) })), st.c, 'Все курсы');
+
+  const cp = count('p', l => l.f.includes('MA') && !l.p.length ? ['MA'] : l.p);
+  options($('f-p'), [...cp.keys()].sort((a, b) => (isNaN(a) - isNaN(b)) || a.localeCompare(b)).map(p => ({ v: p, l: p === 'MA' ? 'MA (магистратура)' : p, n: cp.get(p) })), st.p, 'Все программы');
+
+  const cf = count('f', l => l.k === 'event' ? ['ev'] : l.f);
+  options($('f-f'), Object.keys(FORMS).filter(k => cf.has(k) || st.f === k).map(k => ({ v: k, l: FORMS[k], n: cf.get(k) || 0 })), st.f, 'Все');
+
+  const co = count('o', l => [l.o]);
+  options($('f-o'), Object.keys(FORMATS).filter(k => co.has(k) || st.o === k).map(k => ({ v: k, l: FORMATS[k], n: co.get(k) || 0 })), st.o, 'Любой');
+
+  // Chips with the active filters.
+  const label = {
+    b: v => { const [id, fl] = v.split('|'); return ((DATA.buildings.find(b => b.id === id) || {}).short || id) + (fl ? ', ' + fl + ' эт.' : ''); },
+    r: v => { const r = DATA.rooms.find(x => x.id === v); return r ? r.name : v; },
+    t: v => v, c: v => v + ' курс', p: v => 'программа ' + v, f: v => FORMS[v] || v, o: v => FORMATS[v] || v,
+  };
+  const title = { b: 'корпус', r: 'ауд.', t: 'преп.', c: '', p: '', f: '', o: '' };
+  const parts = FKEYS.filter(k => st[k]).map(k =>
+    `<button type="button" class="fchip" data-clear="${k}" title="Убрать фильтр">${title[k] ? `<span>${title[k]}</span> ` : ''}${esc(label[k](st[k]))} ✕</button>`);
+  if (st.q.trim()) parts.unshift(`<button type="button" class="fchip" data-clear="q"><span>поиск</span> ${esc(st.q)} ✕</button>`);
+  if (parts.length > 1) parts.push('<button type="button" class="fchip clear" data-clear="all">Сбросить всё</button>');
+  $('chips').innerHTML = parts.join('');
+  const n = FKEYS.filter(k => st[k]).length;
+  $('fcount').textContent = n ? '(' + n + ')' : '';
+}
+
+// ================================================================ Rendering
+
+function render() {
+  if (!DATA) return;
+  buildFilters();
+  renderPresets();
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === st.v)));
+  $('jump').value = st.d;
+  $('srccolors').checked = !!st.col;
+  const v = { day: renderDay, week: renderWeek, month: renderMonth, rooms: renderRooms }[st.v] || renderDay;
+  v();
+  writeHash();
+}
+
+function lessonsOn(d) { return (BY_DATE.get(d) || []).filter(l => matches(l)); }
+function roomLabel(l) { const r = DATA.rooms[l.r]; return r.virtual ? r.name : r.name; }
+function bShort(l) { const r = DATA.rooms[l.r]; return (DATA.buildings.find(b => b.id === r.b) || {}).short || ''; }
+function badges(l) {
+  return (l.o === 'online' ? '<span class="bd online">Zoom</span>' : l.o === 'hybrid' ? '<span class="bd hybrid">+Zoom</span>' : '');
+}
+function timeOf(l) { return l.s + '–' + l.e; }
+
+function card(l, cont) {
+  const r = DATA.rooms[l.r];
+  if (cont) {
+    return `<button type="button" class="ls cont mini" data-id="${esc(l.id)}" style="${colorOf(l)}" title="Продолжение, с ${l.s}">
+      <div class="x">↳ ${esc(l.x)} · ${r.virtual ? 'zoom' : esc(r.name)}</div></button>`;
+  }
+  const multi = l.sl[1] > l.sl[0] || l.sh;
+  return `<button type="button" class="ls${cont ? ' cont' : ''}" data-id="${esc(l.id)}" style="${colorOf(l)}">
+    <div class="x">${esc(l.x)}${badges(l)}</div>
+    <div class="m">${r.virtual ? 'онлайн' : 'ауд. ' + esc(r.name)} · ${esc(bShort(l))}</div>
+    ${multi ? `<div class="m">${cont ? 'с ' + l.s : timeOf(l)}${l.sh ? ' (время из заметки)' : ''}</div>` : ''}
+  </button>`;
+}
+
+function lrow(l) {
+  const r = DATA.rooms[l.r];
+  return `<button type="button" class="lrow" data-id="${esc(l.id)}" style="${colorOf(l)}"><span class="t">${l.s}–${l.e}</span>
+    <span class="x">${esc(l.x)}${badges(l)}</span><span class="rm">${r.virtual ? 'онлайн' : esc(r.name)}</span></button>`;
+}
+
+function chip(l, opts = {}) {
+  const r = DATA.rooms[l.r];
+  const cls = 'chip' + (opts.cont ? ' cont' : '') + (opts.dim ? ' dim' : '');
+  const pre = opts.time ? l.s + ' ' : '';
+  const rm = opts.noRoom ? '' : ` <span class="rm">${r.virtual ? 'zoom' : esc(r.name)}</span>`;
+  return `<button type="button" class="${cls}" data-id="${esc(l.id)}" style="${opts.dim ? '' : colorOf(l)}" title="${esc(l.x + ' · ' + timeOf(l) + ' · ' + r.name)}">${pre}${esc(l.x)}${l.o !== 'room' && !opts.dim ? '<span class="zb" title="Zoom">Z</span>' : ''}${rm}</button>`;
+}
+
+function inPeriod(from, to) { for (let d = from; d <= to; d = D.add(d, 1)) if (DATA.covered.has(d)) return true; return false; }
+function noDataNote(from, to) {
+  return inPeriod(from, to) ? '' : `<p class="note">Нет данных за этот период. Загружено: ${periodsText()}. Новый недельный файл можно просто открыть — он добавится к остальным.
+    <button type="button" class="btn" data-goto="${DATA.from}">Перейти к началу</button></p>`;
+}
+
+function setSummary(n, total, what) {
+  const f = anyFilter();
+  $('summary').textContent = f ? `Найдено ${lessonsWord(n)} ${what} (всего ${total}).` : `${lessonsWord(total)} ${what}.`;
+}
+
+function slotNow(d) {
+  const now = vilnius();
+  if (now.date !== d) return { idx: -1, past: now.date > d ? Infinity : -1 };
+  let idx = -1, past = -1;
+  DATA.slots.forEach((s, i) => { if (s.s <= now.time && now.time < s.e) idx = i; if (s.e <= now.time) past = i; });
+  return { idx, past };
+}
+
+function renderDay() {
+  const d = st.d;
+  const wd = WDL[D.dow(d)];
+  $('label').textContent = wd[0].toUpperCase() + wd.slice(1) + ', ' + D.long(d) + ' ' + d.slice(0, 4);
+  const all = BY_DATE.get(d) || [];
+  const list = all.filter(l => matches(l));
+  setSummary(list.length, all.length, 'за день');
+  const now = slotNow(d);
+  let html = noDataNote(d, d);
+  if (!html) {
+    html = DATA.slots.map((s, si) => {
+      const here = list.filter(l => l.sl[0] <= si && si <= l.sl[1]);
+      const cls = 'slot' + (si === now.idx ? ' now' : si <= now.past ? ' past' : '');
+      return `<div class="${cls}"><div class="st"><b>${s.s}</b>${s.e}<br>${si + 1} пара</div>
+        <div class="cards">${here.length ? here.map(l => card(l, l.sl[0] < si)).join('') : '<span class="empty">—</span>'}</div></div>`;
+    }).join('');
+  }
+  $('view').innerHTML = html;
+}
+
+const WIDE = matchMedia('(min-width: 900px)');
+
+function renderWeek() {
+  const mon = D.monday(st.d);
+  const days = [...Array(7)].map((_, i) => D.add(mon, i));
+  const sun = days[6];
+  const a = D.parse(mon), b = D.parse(sun);
+  $('label').textContent = a.getUTCMonth() === b.getUTCMonth()
+    ? `${a.getUTCDate()}–${b.getUTCDate()} ${MON_G[b.getUTCMonth()]} ${sun.slice(0, 4)}`
+    : `${D.long(mon)} – ${D.long(sun)} ${sun.slice(0, 4)}`;
+  const today = vilnius().date;
+  let total = 0, shown = 0;
+  const per = days.map(d => { const all = BY_DATE.get(d) || []; total += all.length; const l = all.filter(x => matches(x)); shown += l.length; return l; });
+  setSummary(shown, total, 'за неделю');
+  const note = noDataNote(mon, sun);
+  if (note) { $('view').innerHTML = note; return; }
+  const LIMIT = anyFilter() ? 12 : 6;
+  const hint = anyFilter() ? '' : '<p class="hintbox">Неделя без фильтра — это все занятия университета. Введите в поиске преподавателя, аудиторию или код группы — останется только нужное.</p>';
+  const cell = (list, si, d) => {
+    const here = list.filter(l => l.sl[0] <= si && si <= l.sl[1]);
+    const head = here.slice(0, LIMIT).map(l => chip(l, { cont: l.sl[0] < si })).join('');
+    return head + (here.length > LIMIT ? `<button type="button" class="more" data-day="${d}">ещё ${here.length - LIMIT}</button>` : '');
+  };
+  if (WIDE.matches) {
+    let html = '<div class="wk"><div class="h"></div>' + days.map((d, i) =>
+      `<div class="h${d === today ? ' today' : ''}" data-day="${d}" title="Открыть день">${WD[i]} ${D.dm(d)}</div>`).join('');
+    DATA.slots.forEach((s, si) => {
+      html += `<div class="t"><b>${s.s}</b>${s.e}</div>`;
+      days.forEach((d, i) => {
+        const n = slotNow(d);
+        const cls = (si === n.idx ? 'now' : '') + (DATA.covered.has(d) ? '' : ' off');
+        html += `<div class="${cls}">${cell(per[i], si, d)}</div>`;
+      });
+    });
+    $('view').innerHTML = hint + html + '</div>';
+  } else {
+    $('view').innerHTML = hint + '<div class="wl">' + days.map((d, i) => {
+      const list = per[i];
+      const rows = DATA.slots.map((s, si) => {
+        const starts = list.filter(l => l.sl[0] === si);
+        const head = starts.slice(0, LIMIT).map(lrow).join('');
+        return head + (starts.length > LIMIT ? `<button type="button" class="more" data-day="${d}">ещё ${starts.length - LIMIT} в ${s.s}</button>` : '');
+      }).join('');
+      return `<div class="wday${d === today ? ' today' : ''}${list.length ? '' : ' none'}" data-day="${d}">${WD[i]}, ${D.long(d)} · ${list.length ? lessonsWord(list.length) : 'нет занятий'}</div>${rows}`;
+    }).join('') + '</div>';
+  }
+}
+
+function renderMonth() {
+  const first = st.d.slice(0, 8) + '01';
+  const fd = D.parse(first);
+  $('label').textContent = MON[fd.getUTCMonth()] + ' ' + fd.getUTCFullYear();
+  const start = D.monday(first);
+  const next = D.addMonths(first, 1);
+  const end = D.add(D.monday(D.add(next, -1)), 6);
+  const today = vilnius().date;
+  let html = '<div class="mo">' + WD.map(w => `<div class="wd">${w}</div>`).join('');
+  let total = 0, shown = 0, max = 1;
+  const cells = [];
+  for (let d = start; d <= end; d = D.add(d, 1)) {
+    const all = BY_DATE.get(d) || [];
+    const list = all.filter(l => matches(l));
+    if (d >= first && d < next) { total += all.length; shown += list.length; }
+    max = Math.max(max, list.length);
+    cells.push({ d, list, has: DATA.covered.has(d) });
+  }
+  setSummary(shown, total, 'за месяц');
+  const few = anyFilter();
+  for (const { d, list, has } of cells) {
+    const other = d < first || d >= next;
+    const cls = ['day', other ? 'other' : '', d === today ? 'today' : ''].join(' ');
+    let body = '';
+    if (!has) body = '<div class="cnt nodata">нет данных</div>';
+    else if (!list.length) body = '';
+    else if (few && list.length <= 4) body = list.map(l => chip(l, { time: true, noRoom: true })).join('');
+    else body = `<div class="cnt">${lessonsWord(list.length)}</div><div class="bar" style="width:${Math.max(8, Math.round(list.length / max * 100))}%"></div>`;
+    html += `<div class="${cls}" data-day="${d}"><div class="num">${+d.slice(8)}</div>${body}</div>`;
+  }
+  $('view').innerHTML = html + '</div>';
+}
+
+function renderRooms() {
+  const d = st.d;
+  const wd = WDL[D.dow(d)];
+  $('label').textContent = 'Аудитории · ' + wd + ', ' + D.long(d) + ' ' + d.slice(0, 4);
+  const all = BY_DATE.get(d) || [];
+  const shown = all.filter(l => matches(l));
+  setSummary(shown.length, all.length, 'за день');
+  const note = noDataNote(d, d);
+  if (note) { $('view').innerHTML = note; return; }
+  const now = slotNow(d);
+  const byRoom = new Map();
+  for (const l of all) { if (!byRoom.has(l.r)) byRoom.set(l.r, []); byRoom.get(l.r).push(l); }
+  const placeOnly = !!(st.b || st.r);
+  let freeNow = 0;
+  let html = '<div class="legend"><span><i style="background:#f3fbf4"></i>свободно</span><span><i style="background:#ececec"></i>занято (не подходит под фильтр)</span><span><i style="box-shadow:inset 0 0 0 2px #c62828;border:0"></i>сейчас</span></div>';
+  html += '<div class="rooms-wrap"><table class="rooms"><thead><tr><th class="rn">Аудитория</th>' +
+    DATA.slots.map((s, si) => `<th class="${si === now.idx ? 'nowc' : ''}">${si + 1}<small>${s.s}–${s.e}</small></th>`).join('') + '</tr></thead><tbody>';
+  for (const b of DATA.buildings) for (const fl of floorsOf(b.id).length ? floorsOf(b.id) : ['']) {
+    const rows = DATA.rooms.map((r, i) => [r, i]).filter(([r]) => r.b === b.id && r.fl === fl && (!st.b || placeOk(r, st.b)) && (!st.r || r.id === st.r));
+    if (!rows.length) continue;
+    html += `<tr class="bh"><th colspan="${DATA.slots.length + 1}">${esc(b.name)}${fl ? ' · ' + fl + ' этаж' : ''}</th></tr>`;
+    for (const [r, ri] of rows) {
+      const list = byRoom.get(ri) || [];
+      if (!placeOnly && anyFilter() && !list.some(l => matches(l))) continue;
+      html += `<tr><th class="rn">${esc(r.name)}<small>${[r.cap && r.cap + ' мест', r.kind].filter(Boolean).map(esc).join(' · ')}</small></th>`;
+      DATA.slots.forEach((s, si) => {
+        const here = list.filter(l => l.sl[0] <= si && si <= l.sl[1]);
+        if (!here.length && si === now.idx) freeNow++;
+        const cls = [here.length ? '' : 'free', si === now.idx ? 'nowc' : ''].join(' ').trim();
+        html += `<td class="${cls}">${here.map(l => chip(l, { noRoom: true, cont: l.sl[0] < si, dim: !matches(l) })).join('')}</td>`;
+      });
+      html += '</tr>';
+    }
+  }
+  html += '</tbody></table></div>';
+  if (now.idx >= 0) html = `<p class="summary">Сейчас ${now.idx + 1} пара: свободно ${plural(freeNow, 'аудитория', 'аудитории', 'аудиторий')} из показанных.</p>` + html;
+  $('view').innerHTML = html;
+}
+
+// ================================================================ Detail
+
+function openDetail(id) {
+  const l = BY_ID.get(id);
+  if (!l) return;
+  const r = DATA.rooms[l.r];
+  const b = DATA.buildings.find(x => x.id === r.b) || {};
+  const slotsTxt = l.sl[0] === l.sl[1] ? (l.sl[0] + 1) + ' пара' : (l.sl[0] + 1) + '–' + (l.sl[1] + 1) + ' пары';
+  const gridTime = DATA.slots[l.sl[0]].s + '–' + DATA.slots[l.sl[1]].e;
+  const rows = [];
+  const row = (k, v) => { if (v) rows.push(`<dt>${k}</dt><dd>${v}</dd>`); };
+  row('Аудитория', r.virtual ? 'только онлайн' : esc(r.name) + (r.cap ? ` · ${esc(r.cap)} мест` : '') + (r.kind ? ' · ' + esc(r.kind) : ''));
+  row('Корпус', esc(b.name) + (r.fl ? ', ' + esc(r.fl) + ' этаж' : ''));
+  row('Формат', esc(FORMATS[l.o]));
+  if (l.k === 'class') {
+    row('Курс', l.c.map(esc).join(', '));
+    row('Преподаватель', l.t.map(esc).join(', ') + (l.t.length ? ' <span class="note">(код)</span>' : ''));
+    row('Курс/группа', esc(l.a));
+    row('Программа', l.p.map(esc).join(', '));
+    row('Форма', l.f.map(f => esc(FORMS[f] || f)).join(' + '));
+    row('Подгруппа / вид', esc(l.g.replace(/^\./, '')));
+  } else {
+    row('Тип', 'мероприятие или запись без кода');
+  }
+  row('Заметка', esc(l.n));
+  let zoom = '';
+  if (l.z && (l.z.link || l.z.mid)) {
+    const z = l.z;
+    const link = /^https?:\/\//i.test(z.link) ? `<a class="btn primary" href="${esc(z.link)}" target="_blank" rel="noopener">Открыть Zoom</a>` : '';
+    zoom = `<div class="zoom"><b>Zoom ${esc(z.acc)}</b>${l.o === 'room' ? ' <span class="note">— Zoom этой аудитории</span>' : ''}
+      <div class="row">${link}
+        ${z.mid ? `<span>ID <code>${esc(z.mid)}</code> <button type="button" class="cp" data-copy="${esc(z.mid.replace(/\s/g, ''))}">копировать</button></span>` : ''}
+        ${z.pass ? `<span>Код <code>${esc(z.pass)}</code> <button type="button" class="cp" data-copy="${esc(z.pass)}">копировать</button></span>` : ''}
+      </div>
+      ${z.host ? `<div class="row">Host key: <code data-secret="${esc(z.host)}">••••••</code> <button type="button" class="cp" data-reveal>показать</button></div>` : ''}
+    </div>`;
+  }
+  const quick = [];
+  const q = (label, set) => quick.push(`<button type="button" data-quick='${esc(JSON.stringify(set))}'>${esc(label)}</button>`);
+  l.t.forEach(t => q('Все занятия «' + t + '»', { t, v: 'week' }));
+  if (!r.virtual) q('Аудитория ' + r.name + ' на неделю', { r: r.id, v: 'week' });
+  if (l.c.length && l.p.length) q(l.c[0] + ' курс, программа ' + l.p[0], { c: l.c[0], p: l.p[0], v: 'week' });
+  if (l.k === 'event' || l.a) q('Все «' + (l.a || l.x) + '»', { q: l.a || l.x, v: 'month' });
+  q('Свободные аудитории в этот день', { v: 'rooms', b: r.virtual ? '' : r.b });
+
+  const wd = WDL[D.dow(l.d)];
+  $('dt').style.cssText = colorOf(l);
+  $('dt').innerHTML = `<button type="button" class="x-close" aria-label="Закрыть" data-close>×</button>
+    <h3>${esc(l.x)}${badges(l)}</h3>
+    <p class="when">${wd[0].toUpperCase() + wd.slice(1)}, ${D.long(l.d)} · <b>${timeOf(l)}</b> · ${slotsTxt}${l.sh ? `<br><span class="note">Время из заметки; по сетке ${gridTime}</span>` : ''}</p>
+    <dl>${rows.join('')}</dl>${zoom}
+    <div class="quick">${quick.join('')}</div>`;
+  $('dlg').dataset.day = l.d;
+  $('dlg').showModal();
+}
+
+$('dlg').addEventListener('click', e => {
+  const t = e.target;
+  if (t === $('dlg') || t.closest('[data-close]')) { $('dlg').close(); return; }
+  const cp = t.closest('[data-copy]');
+  if (cp) { navigator.clipboard.writeText(cp.dataset.copy).then(() => { cp.textContent = 'скопировано'; }); return; }
+  if (t.closest('[data-reveal]')) {
+    const code = $('dlg').querySelector('[data-secret]');
+    code.textContent = code.dataset.secret;
+    t.remove();
+    return;
+  }
+  const qk = t.closest('[data-quick]');
+  if (qk) {
+    const set = JSON.parse(qk.dataset.quick);
+    FKEYS.forEach(k => { st[k] = ''; });
+    st.q = '';
+    $('q').value = '';
+    Object.assign(st, set);
+    $('q').value = st.q;
+    st.d = $('dlg').dataset.day;
+    $('dlg').close();
+    render();
+    $('tb').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+});
+
+// ================================================================ Export
+
+function selectedLessons() {
+  return DATA.lessons.filter(l => matches(l)).sort((a, b) => a.d.localeCompare(b.d) || a.s.localeCompare(b.s) || a.r - b.r);
+}
+function filterName() {
+  const p = FKEYS.filter(k => st[k]).map(k => st[k]);
+  if (st.q.trim()) p.push(st.q.trim());
+  return ('raspis' + (p.length ? '-' + p.join('-') : '')).replace(/[^\p{L}\p{N}-]+/gu, '_').slice(0, 60);
+}
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function exportCsv() {
+  const head = ['date', 'start', 'end', 'slot_from', 'slot_to', 'building', 'floor', 'room', 'code', 'kind', 'course', 'teacher', 'program', 'form', 'subgroup', 'format', 'zoom', 'note'];
+  const q = v => /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  const lines = [head.join(',')];
+  for (const l of selectedLessons()) {
+    const r = DATA.rooms[l.r];
+    const b = DATA.buildings.find(x => x.id === r.b);
+    lines.push([l.d, l.s, l.e, l.sl[0] + 1, l.sl[1] + 1, b ? b.name : '', r.fl || '', r.virtual ? '' : r.name, l.x, l.k, l.c.join('/'), l.t.join('/'),
+      l.p.join('/'), l.f.join('+'), l.g, l.o, l.z ? l.z.acc : '', l.n].map(v => q(String(v))).join(','));
+  }
+  download(filterName() + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+}
+
+function exportIcs() {
+  const list = selectedLessons();
+  if (list.length > 600 && !confirm(`В календарь попадут ${lessonsWord(list.length)}. Обычно сначала выбирают преподавателя или группу. Продолжить?`)) return;
+  const icsText = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  const fold = line => { const out = []; while (line.length > 72) { out.push(line.slice(0, 72)); line = ' ' + line.slice(72); } out.push(line); return out.join('\r\n'); };
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Game Creation Hub//Raspis//RU', 'CALSCALE:GREGORIAN',
+    'BEGIN:VTIMEZONE', 'TZID:Europe/Vilnius',
+    'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0300', 'TZNAME:EEST', 'DTSTART:19700329T030000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
+    'BEGIN:STANDARD', 'TZOFFSETFROM:+0300', 'TZOFFSETTO:+0200', 'TZNAME:EET', 'DTSTART:19701025T040000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD',
+    'END:VTIMEZONE'];
+  for (const l of list) {
+    const r = DATA.rooms[l.r];
+    const b = DATA.buildings.find(x => x.id === r.b) || {};
+    const dt = (d, t) => d.replace(/-/g, '') + 'T' + t.replace(':', '') + '00';
+    const where = r.virtual ? 'Zoom' : 'ауд. ' + r.name + ', ' + b.name + (l.o !== 'room' ? ' + Zoom' : '');
+    const desc = [FORMATS[l.o], l.n, l.o !== 'room' && l.z && l.z.link ? 'Zoom: ' + l.z.link : ''].filter(Boolean).join('\n');
+    L.push('BEGIN:VEVENT', 'UID:' + l.id + '@raspis.gamcrehub', 'DTSTAMP:' + stamp,
+      'DTSTART;TZID=Europe/Vilnius:' + dt(l.d, l.s), 'DTEND;TZID=Europe/Vilnius:' + dt(l.d, l.e),
+      fold('SUMMARY:' + icsText(l.x + (r.virtual ? ' (Zoom)' : ' · ' + r.name))), fold('LOCATION:' + icsText(where)));
+    if (desc) L.push(fold('DESCRIPTION:' + icsText(desc)));
+    L.push('END:VEVENT');
+  }
+  L.push('END:VCALENDAR');
+  download(filterName() + '.ics', L.join('\r\n'), 'text/calendar;charset=utf-8');
+}
+
+// ================================================================ Loading and events
+
+function showError(msg) { $('err').textContent = msg || ''; }
+function showOk(msg) { $('ok').textContent = msg || ''; }
+
+/** Covered dates as ranges: "23.11–20.12.2026, 04.01–31.01.2027". */
+function periodsText() {
+  const days = [...DATA.covered].sort();
+  const out = [];
+  let a = days[0], prev = days[0];
+  for (const d of days.slice(1).concat([null])) {
+    if (d && d === D.add(prev, 1)) { prev = d; continue; }
+    out.push(D.dm(a) + (a.slice(0, 4) !== prev.slice(0, 4) ? '.' + a.slice(0, 4) : '') + '–' + D.dm(prev) + '.' + prev.slice(0, 4));
+    a = prev = d;
+  }
+  return out.join(', ');
+}
+
+function srcInfo() {
+  const files = SOURCES.map((s, i) => {
+    const t = new Date(s.imported);
+    const when = s.kind === 'demo' ? '' : ' · открыт ' + t.toLocaleDateString('ru-RU') + ' ' + t.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    const csv = s.kind === 'csv' ? ' · CSV: без рамок онлайн и заметок, лучше .ods' : '';
+    const del = SOURCES.length > 1 ? ` <button type="button" class="linkbtn" data-unload="${i}" title="Убрать этот файл">убрать</button>` : '';
+    return `<li><b>${esc(s.title || s.file)}</b> ${D.dm(s.from)}–${D.dm(s.to)} <span class="note">${esc(s.file)}${when}${csv}</span>${del}</li>`;
+  });
+  $('src-info').innerHTML = `<b>Расписание ${periodsText()}</b> · ${lessonsWord(DATA.lessons.length)}
+    <details class="fl"><summary>${plural(SOURCES.length, 'файл', 'файла', 'файлов')}</summary><ul class="files">${files.join('')}</ul></details>`;
+}
+
+function save() {
+  if (DEMO) return;
+  try {
+    localStorage.setItem(STORE_DATA, JSON.stringify(SOURCES));
+  } catch (e) {
+    showError('Расписание открыто, но браузер не дал сохранить его на устройстве: в следующий раз файл придётся открыть снова.');
+  }
+}
+
+function start(sources) {
+  setSources(sources);
+  $('drop').hidden = true;
+  $('app').hidden = false;
+  srcInfo();
+  const today = vilnius().date;
+  if (!st.d || !DATA.covered.has(st.d)) st.d = DATA.covered.has(today) ? today : today < DATA.from ? DATA.from : today > DATA.to ? DATA.to : today;
+  $('q').value = st.q;
+  render();
+}
+
+async function openFiles(files) {
+  showError('');
+  showOk('');
+  let list = DEMO ? [] : SOURCES.slice();
+  const msgs = [];
+  let firstNew = '';
+  for (const file of files) {
+    try {
+      const data = await readFile(file.name, await file.arrayBuffer());
+      const res = addSource(list, data);
+      const lostOds = data.kind === 'csv' && list.some(s => s.kind === 'ods' && !res.list.includes(s));
+      list = res.list;
+      if (!firstNew || data.from < firstNew) firstNew = data.from;
+      msgs.push(`${data.title || data.file}: ${D.dm(data.from)}–${D.dm(data.to)}, ${lessonsWord(data.lessons.length)}` +
+        (res.replaced ? ` (заменил ${plural(res.replaced, 'прежний файл', 'прежних файла', 'прежних файлов')} за те же даты)` : '') +
+        (res.partly ? ' (совпавшие даты взяты из нового файла)' : '') +
+        (lostOds ? '. Внимание: CSV заменил .ods — в CSV нет рамок онлайн-занятий и заметок, лучше открыть .ods' : ''));
+    } catch (e) {
+      console.error(e);
+      showError(file.name + ': ' + (e.message || String(e)));
+    }
+  }
+  if (!msgs.length) return;
+  if (DEMO) { history.replaceState(null, '', location.pathname); $('demo-note').hidden = true; }
+  SOURCES = list;
+  save();
+  st.d = '';
+  const today = vilnius().date;
+  start(list);
+  if (!DATA.covered.has(today) || today < firstNew) { /* keep the date start() chose */ }
+  showOk('Добавлено: ' + msgs.join('; ') + '.');
+}
+
+function unload(i) {
+  const s = SOURCES[i];
+  if (!confirm(`Убрать «${s.title || s.file}» (${D.dm(s.from)}–${D.dm(s.to)}) из расписания на этом устройстве?`)) return;
+  const list = SOURCES.filter((_, j) => j !== i);
+  SOURCES = list;
+  save();
+  start(list);
+}
+
+$('file').addEventListener('change', e => { if (e.target.files.length) openFiles([...e.target.files]); e.target.value = ''; });
+document.addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over'); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
+document.addEventListener('drop', e => {
+  e.preventDefault();
+  $('drop').classList.remove('over');
+  if (e.dataTransfer.files.length) openFiles([...e.dataTransfer.files]);
+});
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  const act = t.closest('[data-act]');
+  if (act) {
+    const a = act.dataset.act;
+    $('menu').open = false;
+    if (a === 'open') $('file').click();
+    else if (a === 'ics') exportIcs();
+    else if (a === 'csv') exportCsv();
+    else if (a === 'forget') {
+      if (!confirm('Удалить сохранённое расписание с этого устройства?')) return;
+      localStorage.removeItem(STORE_DATA);
+      localStorage.removeItem(STORE_UI);
+      location.href = location.pathname;
+    }
+    return;
+  }
+  if (!t.closest('#menu')) $('menu').open = false;
+  if (!$('app').contains(t)) return;
+  const id = t.closest('[data-id]');
+  if (id) { openDetail(id.dataset.id); return; }
+  const day = t.closest('[data-day]');
+  if (day) { st.d = day.dataset.day; st.v = 'day'; render(); return; }
+  const go = t.closest('[data-goto]');
+  if (go) { st.d = go.dataset.goto; render(); return; }
+  const clr = t.closest('[data-clear]');
+  if (clr) {
+    const k = clr.dataset.clear;
+    if (k === 'all') { FKEYS.forEach(x => { st[x] = ''; }); st.q = ''; } else st[k] = '';
+    $('q').value = st.q;
+    render();
+    return;
+  }
+  const view = t.closest('[data-view]');
+  if (view) { st.v = view.dataset.view; render(); }
+});
+
+const SEL = { 'f-b': 'b', 'f-r': 'r', 'f-t': 't', 'f-c': 'c', 'f-p': 'p', 'f-f': 'f', 'f-o': 'o' };
+for (const [id, key] of Object.entries(SEL)) {
+  $(id).addEventListener('change', e => {
+    st[key] = e.target.value;
+    if (key === 'b' && st.r && st.b) { const r = DATA.rooms.find(x => x.id === st.r); if (r && !placeOk(r, st.b)) st.r = ''; }
+    render();
+  });
+}
+// ---------------------------------------------------------------- Search with suggestions
+
+let qTimer, suggItems = [], suggSel = -1;
+
+/** Candidates for the typed text: teachers, rooms, buildings and floors, lesson codes. */
+function suggestions(text) {
+  const q = norm(text);
+  if (!q) return [];
+  const out = [];
+  const score = s => { s = norm(s); return s === q ? 0 : s.startsWith(q) ? 1 : s.includes(q) ? 2 : -1; };
+  const cnt = (key, fn) => { const m = new Map(); for (const l of DATA.lessons) for (const v of fn(l)) m.set(v, (m.get(v) || 0) + 1); return m; };
+  const ct = cnt('t', l => l.t);
+  for (const [t, n] of ct) { const sc = score(t); if (sc >= 0) out.push({ sc, k: 't', kl: 'преподаватель', l: t, n, set: { t } }); }
+  const cr = cnt('r', l => [l.r]);
+  DATA.rooms.forEach((r, i) => {
+    const sc0 = score(r.name), sc = sc0 < 0 ? 9 : sc0;
+    if (sc > 2) return;
+    const b = DATA.buildings.find(x => x.id === r.b);
+    out.push({ sc, k: 'r', kl: 'аудитория', l: r.name + ' · ' + b.short + (r.fl ? ', ' + r.fl + ' эт.' : ''), n: cr.get(i) || 0, set: { r: r.id, b: '' } });
+  });
+  for (const b of DATA.buildings) {
+    const sc = Math.min(score(b.name) < 0 ? 9 : score(b.name), score(b.short) < 0 ? 9 : score(b.short));
+    if (sc <= 2) out.push({ sc, k: 'b', kl: 'корпус', l: b.name, set: { b: b.id, r: '' } });
+  }
+  const cx = cnt('x', l => [l.x]);
+  for (const [x, n] of cx) { const sc = score(x); if (sc >= 0 && sc <= 1) out.push({ sc: sc + 0.5, k: 'x', kl: 'занятие', l: x, n, set: { q: x } }); }
+  const m = q.match(/^(\d)\s*(к|ку|кур|курс)?$/);
+  if (m) out.push({ sc: m[2] ? 0 : 3, k: 'c', kl: 'курс', l: m[1] + ' курс', set: { c: m[1] } });
+  out.sort((a, b) => a.sc - b.sc || (b.n || 0) - (a.n || 0) || a.l.localeCompare(b.l, 'ru'));
+  return out.slice(0, 9);
+}
+
+function showSugg() {
+  const box = $('sugg');
+  suggItems = suggestions($('q').value);
+  suggSel = -1;
+  if (!suggItems.length || document.activeElement !== $('q')) { box.hidden = true; $('q').setAttribute('aria-expanded', 'false'); return; }
+  box.innerHTML = suggItems.map((it, i) => `<div role="option" data-sugg="${i}" aria-selected="false"><span class="k ${it.k}">${it.kl}</span>
+    <span>${esc(it.l)}</span>${it.n != null ? `<span class="n">${lessonsWord(it.n)}</span>` : ''}</div>`).join('') +
+    '<div class="hint">Enter — искать текст как есть</div>';
+  box.hidden = false;
+  $('q').setAttribute('aria-expanded', 'true');
+}
+function pickSugg(i) {
+  const it = suggItems[i];
+  if (!it) return;
+  if (it.set.q === undefined) st.q = '';
+  Object.assign(st, it.set);
+  $('q').value = st.q;
+  $('sugg').hidden = true;
+  if (st.v === 'day' && (it.k === 't' || it.k === 'x' || it.k === 'c')) st.v = 'week';
+  render();
+}
+
+$('q').addEventListener('input', e => {
+  showSugg();
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => { st.q = e.target.value; render(); }, 250);
+});
+$('q').addEventListener('focus', showSugg);
+$('q').addEventListener('blur', () => setTimeout(() => { $('sugg').hidden = true; }, 150));
+$('q').addEventListener('keydown', e => {
+  const box = $('sugg');
+  const opts = [...box.querySelectorAll('[data-sugg]')];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (box.hidden) return;
+    e.preventDefault();
+    suggSel = e.key === 'ArrowDown' ? Math.min(suggSel + 1, opts.length - 1) : Math.max(suggSel - 1, -1);
+    opts.forEach((o, i) => o.setAttribute('aria-selected', String(i === suggSel)));
+    if (opts[suggSel]) opts[suggSel].scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (!box.hidden && suggSel >= 0) pickSugg(suggSel);
+    else { clearTimeout(qTimer); st.q = $('q').value; box.hidden = true; render(); }
+  } else if (e.key === 'Escape') {
+    box.hidden = true;
+  }
+});
+$('sugg').addEventListener('mousedown', e => {
+  const o = e.target.closest('[data-sugg]');
+  if (o) { e.preventDefault(); pickSugg(+o.dataset.sugg); }
+});
+
+// ---------------------------------------------------------------- Saved filters
+
+const PKEYS = FKEYS.concat(['q']);
+function loadPresets() { try { return JSON.parse(localStorage.getItem(STORE_PRESETS) || '[]'); } catch (e) { return []; } }
+function savePresets(list) { localStorage.setItem(STORE_PRESETS, JSON.stringify(list)); }
+function currentSet() { const o = {}; PKEYS.forEach(k => { if (st[k]) o[k] = st[k]; }); return o; }
+const sameSet = (a, b) => PKEYS.every(k => (a[k] || '') === (b[k] || ''));
+
+function renderPresets() {
+  const list = loadPresets();
+  const cur = currentSet();
+  const has = Object.keys(cur).length > 0;
+  const saved = list.some(p => sameSet(p.set, cur));
+  let html = list.length ? '<span class="pl">★ Мои:</span>' : '';
+  html += list.map((p, i) => `<span class="preset${sameSet(p.set, cur) ? ' on' : ''}"><button type="button" data-preset="${i}">${esc(p.name)}</button><button type="button" data-unpreset="${i}" aria-label="Удалить «${esc(p.name)}»" title="Удалить">✕</button></span>`).join('');
+  if (has && !saved) html += '<button type="button" class="savep" data-savepreset>☆ Запомнить этот фильтр</button>';
+  $('presets').innerHTML = html;
+}
+
+function chipText() { return [...$('chips').querySelectorAll('.fchip:not(.clear)')].map(c => c.textContent.replace('✕', '').trim()).join(', '); }
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('[data-savepreset]')) {
+    const name = prompt('Название фильтра (например «Мои занятия» или «Ауд. 207»):', chipText().replace(/^(преп\.|ауд\.|корпус|поиск)\s*/, ''));
+    if (!name) return;
+    const list = loadPresets();
+    list.push({ name: name.trim().slice(0, 40), set: currentSet(), v: st.v });
+    savePresets(list);
+    renderPresets();
+  } else if (t.closest('[data-preset]')) {
+    const p = loadPresets()[+t.closest('[data-preset]').dataset.preset];
+    PKEYS.forEach(k => { st[k] = p.set[k] || ''; });
+    if (p.v) st.v = p.v;
+    $('q').value = st.q;
+    render();
+  } else if (t.closest('[data-unpreset]')) {
+    const i = +t.closest('[data-unpreset]').dataset.unpreset;
+    const list = loadPresets();
+    if (!confirm(`Удалить сохранённый фильтр «${list[i].name}»?`)) return;
+    list.splice(i, 1);
+    savePresets(list);
+    renderPresets();
+  }
+});
+$('ftoggle').addEventListener('click', () => {
+  const open = $('filters').classList.toggle('open');
+  $('ftoggle').setAttribute('aria-expanded', String(open));
+});
+$('srccolors').addEventListener('change', e => { st.col = e.target.checked ? '1' : ''; render(); });
+
+function step(dir) {
+  if (st.v === 'week') st.d = D.add(st.d, 7 * dir);
+  else if (st.v === 'month') st.d = D.addMonths(st.d, dir);
+  else st.d = D.add(st.d, dir);
+  render();
+}
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+$('today').addEventListener('click', () => { st.d = vilnius().date; render(); });
+$('jump').addEventListener('change', e => { if (e.target.value) { st.d = e.target.value; render(); } });
+document.addEventListener('keydown', e => {
+  if (!DATA || $('dlg').open || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowLeft') step(-1);
+  else if (e.key === 'ArrowRight') step(1);
+});
+WIDE.addEventListener('change', () => { if (DATA && st.v === 'week') render(); });
+// Week headers stick under the sticky toolbar.
+new ResizeObserver(() => document.documentElement.style.setProperty('--tb', $('tb').offsetHeight + 'px')).observe($('tb'));
+// Refresh the "now" marks every minute.
+setInterval(() => { if (DATA && !$('dlg').open && (st.v === 'day' || st.v === 'rooms')) render(); }, 60000);
+
+// ================================================================ Boot
+
+(function boot() {
+  if (!readHash()) {
+    const saved = localStorage.getItem(STORE_UI);
+    if (saved) { location.hash = saved; readHash(); }
+  }
+  if (DEMO) {
+    $('demo-note').hidden = false;
+    start([demoData()]);
+    return;
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_DATA) || 'null');
+    if (Array.isArray(saved) && saved.length) { start(saved); return; }
+  } catch (e) { localStorage.removeItem(STORE_DATA); }
+  $('drop').hidden = false;
+})();
+</script>
+
+</body>
+</html>
