@@ -17,8 +17,11 @@
     .logo { display: block; max-width: 80%; height: auto; }
     button, select, input { font: inherit; }
     .note { color: #666; }
-    .error { color: #b00020; }
-    .ok { color: #1b7a2b; }
+    .error, .ok { width: fit-content; max-width: 100%; box-sizing: border-box;
+                  padding: 0.5rem 0.75rem; border: 2px solid; border-radius: 4px; }
+    .error { color: #b00020; background: #fdecee; border-color: #e07a86; }
+    .ok { color: #1b6b2a; background: #e8f6eb; border-color: #6cc283; }
+    .error:empty, .ok:empty { display: none; }
     .demo { background: #fff3cd; padding: 0.5rem 0.75rem; }
 
     details { margin: 1rem 0; }
