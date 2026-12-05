@@ -1,13 +1,13 @@
 /**
- * Dark Room Controller — backend on Google Apps Script.
+ * Dark Room Controller - backend on Google Apps Script.
  *
  * The script is bound to a Google Sheet with three tabs:
- *   Bookings — every booking (deleted ones stay, with status = deleted);
- *   Log      — the log: who created or deleted what, and when;
- *   Users    — Google addresses that may sign in (admin column = yes → admin).
+ *   Bookings - every booking (deleted ones stay, with status = deleted);
+ *   Log      - the log: who created or deleted what, and when;
+ *   Users    - Google addresses that may sign in (admin column = yes -> admin).
  *
  * Times are stored as strings "YYYY-MM-DDTHH:MM" in the sheet's time zone
- * (File → Settings → Time zone). Setup: see README.md.
+ * (File -> Settings -> Time zone). Setup: see README.md.
  */
 
 const SETTINGS = {
@@ -247,7 +247,7 @@ function daysBetween_(a, b) {
 
 function span_(start, end) {
   const d = start.slice(8, 10) + '.' + start.slice(5, 7);
-  return d + ' ' + start.slice(11) + '–' + end.slice(11);
+  return d + ' ' + start.slice(11) + ' - ' + end.slice(11);
 }
 
 // ---------------------------------------------------------------- Misc
