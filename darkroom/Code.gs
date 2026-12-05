@@ -16,10 +16,13 @@ const SETTINGS = {
   MAX_LIST_DAYS: 62,    // longest period in one list request
   WHO_MAX: 60,          // length of the "Who is booking" field
   ADMIN_CONTACT: 'gchubadmin@gmail.com',
+  // Keys the page may send; the page maps them to colors and emoji.
+  COLORS: ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink', 'gray'],
+  ICONS: ['game', 'music', 'mic', 'video', 'photo', 'art', 'code', 'vr', 'dice', 'test', 'talk', 'book', 'star', 'fire'],
 };
 
 const SHEETS = {
-  Bookings: ['id', 'created_at', 'email', 'who', 'start', 'end', 'status', 'deleted_at', 'deleted_by'],
+  Bookings: ['id', 'created_at', 'email', 'who', 'start', 'end', 'status', 'deleted_at', 'deleted_by', 'color', 'icon'],
   Log: ['time', 'email', 'action', 'id', 'who', 'start', 'end', 'note'],
   Users: ['email', 'admin', 'comment'],
 };
@@ -50,7 +53,7 @@ function doPost(e) {
 function handle_(user, req) {
   switch (req.action) {
     case 'list': return listBookings_(user, req.from, req.to);
-    case 'create': return createBooking_(user, req.start, req.hours, req.who);
+    case 'create': return createBooking_(user, req.start, req.hours, req.who, req.color, req.icon);
     case 'delete': return deleteBooking_(user, req.id);
     default: fail_('bad_request', 'Unknown action');
   }
@@ -70,7 +73,11 @@ function listBookings_(user, from, to) {
   return { bookings: bookings, now: now };
 }
 
-function createBooking_(user, start, hours, who) {
+function createBooking_(user, start, hours, who, color, icon) {
+  color = String(color || '');
+  icon = String(icon || '');
+  if (color && SETTINGS.COLORS.indexOf(color) < 0) fail_('bad_request', 'Unknown color');
+  if (icon && SETTINGS.ICONS.indexOf(icon) < 0) fail_('bad_request', 'Unknown icon');
   who = String(who || '').replace(/\s+/g, ' ').trim();
   if (!who) fail_('bad_request', 'Enter who is booking');
   if (who.length > SETTINGS.WHO_MAX) fail_('bad_request', 'Name is too long (up to ' + SETTINGS.WHO_MAX + ' characters)');
@@ -91,10 +98,11 @@ function createBooking_(user, start, hours, who) {
     if (clash) {
       fail_('busy', 'This time is taken: ' + clash.who + ', ' + span_(clash.start, clash.end));
     }
+    ensureHeader_('Bookings');
     const id = Utilities.getUuid().replace(/-/g, '').slice(0, 10);
-    sheet_('Bookings').appendRow([id, new Date(), user.email, text_(who), text_(start), text_(end), 'active', '', '']);
+    sheet_('Bookings').appendRow([id, new Date(), user.email, text_(who), text_(start), text_(end), 'active', '', '', color, icon]);
     log_(user.email, 'create', id, who, start, end, '');
-    const created = { id: id, email: user.email, who: who, start: start, end: end, status: 'active', row: sheet_('Bookings').getLastRow() };
+    const created = { id: id, email: user.email, who: who, start: start, end: end, status: 'active', color: color, icon: icon, row: sheet_('Bookings').getLastRow() };
     return { booking: publicBooking_(created, user, now) };
   });
 }
@@ -126,7 +134,7 @@ function canDelete_(b, user, now) {
 function publicBooking_(b, user, now) {
   return {
     id: b.id, who: b.who, start: b.start, end: b.end, email: b.email,
-    n: b.row, mine: b.email === user.email, canDelete: canDelete_(b, user, now),
+    color: b.color, icon: b.icon, n: b.row, mine: b.email === user.email, canDelete: canDelete_(b, user, now),
   };
 }
 
@@ -189,6 +197,7 @@ function readBookings_() {
     out.push({
       row: i + 1, id: String(r[0]), email: String(r[2]).toLowerCase(), who: String(r[3]),
       start: String(r[4]), end: String(r[5]), status: String(r[6]),
+      color: String(r[9] || ''), icon: String(r[10] || ''),
     });
   }
   return out;
@@ -196,6 +205,13 @@ function readBookings_() {
 
 function log_(email, action, id, who, start, end, note) {
   sheet_('Log').appendRow([new Date(), email, action, id, text_(who), text_(start), text_(end), text_(note)]);
+}
+
+/** Older sheets lack newer columns: rewrite the header row when it is shorter than SHEETS says. */
+function ensureHeader_(name) {
+  const cols = SHEETS[name];
+  const range = sheet_(name).getRange(1, 1, 1, cols.length);
+  if (range.getValues()[0][cols.length - 1] !== cols[cols.length - 1]) range.setValues([cols]).setFontWeight('bold');
 }
 
 function sheet_(name) {

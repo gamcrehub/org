@@ -31,6 +31,13 @@
     #book { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin: 1rem 0 0.5rem; }
     #book label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.9rem; }
     #f-who { width: 16rem; max-width: 100%; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 4px; height: 1.6rem; align-items: center; }
+    .swatches label { display: block; cursor: pointer; }
+    .swatches input { position: absolute; opacity: 0; pointer-events: none; }
+    .swatches span { display: block; width: 1.3rem; height: 1.3rem; border-radius: 3px; box-sizing: border-box;
+                     border: 1px solid rgba(0, 0, 0, 0.25); font-size: 0.65rem; line-height: 1.2rem; text-align: center; }
+    .swatches input:checked + span { outline: 2px solid #222; outline-offset: 1px; }
+    .swatches input:focus-visible + span { outline: 2px solid #06c; outline-offset: 1px; }
 
     .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 1.5rem 0 0.5rem; }
     .toolbar .label { font-weight: bold; min-width: 12rem; }
@@ -69,6 +76,9 @@
     .chip.mine { outline: 1px solid #222; outline-offset: -1px; }
     .more { font-size: 0.72rem; color: #555; cursor: pointer; margin-top: 2px; }
 
+    #d-del { background: #c62828; color: #fff; border: 1px solid #a31515; border-radius: 3px; padding: 2px 8px; cursor: pointer; }
+    #d-del:hover { background: #a31515; }
+    #d-del:disabled { opacity: 0.6; cursor: default; }
     dialog { max-width: 22rem; }
     dialog h3 { margin-top: 0; overflow-wrap: anywhere; }
   </style>
@@ -144,6 +154,8 @@
       <label>Day <input type="date" id="f-date" required></label>
       <label>Start <select id="f-start"></select></label>
       <label>Hours <select id="f-hours"></select></label>
+      <label>Color <div class="swatches" id="f-color"></div></label>
+      <label>Icon <select id="f-icon"></select></label>
       <label>Who is booking
         <input type="text" id="f-who" maxlength="60" placeholder="Name, team or project" required>
       </label>
@@ -196,6 +208,13 @@ const MAX_HOURS = 12;
 const HOUR_PX = 40;
 const PX_PER_MIN = HOUR_PX / 60;
 const LOCALE = 'en-GB';
+// Booking colors (hue; gray has none) and icons. The keys must match SETTINGS in Code.gs.
+const COLORS = { red: 0, orange: 28, yellow: 50, green: 120, teal: 175, blue: 210, purple: 270, pink: 320, gray: null };
+const ICONS = {
+  game: '🎮', music: '🎵', mic: '🎤', video: '🎬', photo: '📷',
+  art: '🎨', code: '💻', vr: '🥽', dice: '🎲', test: '🧪',
+  talk: '💬', book: '📚', star: '⭐', fire: '🔥',
+};
 
 const DEMO = !CONFIG.API_URL || !CONFIG.CLIENT_ID || new URLSearchParams(location.search).has('demo');
 
@@ -224,10 +243,19 @@ function spanText(b) {
     : `${first}, ${hm(b.start)} – ${fmtDay(dateOf(b.end))}, ${hm(b.end)}`;
 }
 
+function swatch(key) {
+  if (key === 'gray') return { bg: 'hsl(0 0% 86%)', line: 'hsl(0 0% 40%)' };
+  const h = COLORS[key];
+  return { bg: `hsl(${h} 75% 85%)`, line: `hsl(${h} 60% 40%)` };
+}
+
 function colors(b) {
+  if (b.color in COLORS) { const c = swatch(b.color); return { background: c.bg, borderLeft: `3px solid ${c.line}` }; }
   const h = Math.round((b.n * 137.508) % 360);
   return { background: `hsl(${h} 70% 87%)`, borderLeft: `3px solid hsl(${h} 55% 40%)` };
 }
+
+const label = b => (ICONS[b.icon] ? ICONS[b.icon] + ' ' : '') + b.who;
 
 // ---------------------------------------------------------------- State
 const state = {
@@ -428,8 +456,8 @@ function renderGrid(cal, days) {
       const height = (Math.min(e, dayEnd) - Math.max(s, dayStart)) * PX_PER_MIN;
       const box = el('div', 'bk' + (b.mine ? ' mine' : ''));
       Object.assign(box.style, colors(b), { top: top + 'px', height: height - 1 + 'px' });
-      box.append(el('div', '', `${hm(b.start)}–${hm(b.end)}`), el('b', '', b.who));
-      box.title = `${b.who}\n${spanText(b)}`;
+      box.append(el('div', '', `${hm(b.start)}–${hm(b.end)}`), el('b', '', label(b)));
+      box.title = `${label(b)}\n${spanText(b)}`;
       box.onclick = () => openBooking(b);
       body.append(box);
     }
@@ -465,9 +493,9 @@ function renderMonth(cal) {
       .sort((a, b) => a.start.localeCompare(b.start));
     list.slice(0, 4).forEach(b => {
       const time = toMin(b.start) < dayStart ? `until ${hm(b.end)}` : hm(b.start);
-      const chip = el('div', 'chip' + (b.mine ? ' mine' : ''), `${time} ${b.who}`);
+      const chip = el('div', 'chip' + (b.mine ? ' mine' : ''), `${time} ${label(b)}`);
       Object.assign(chip.style, colors(b));
-      chip.title = `${b.who}\n${spanText(b)}`;
+      chip.title = `${label(b)}\n${spanText(b)}`;
       chip.onclick = () => openBooking(b);
       cell.append(chip);
     });
@@ -496,7 +524,7 @@ let openedBooking = null;
 
 function openBooking(b) {
   openedBooking = b;
-  $('d-who').textContent = b.who;
+  $('d-who').textContent = label(b);
   $('d-time').textContent = spanText(b);
   $('d-email').textContent = 'Booked by: ' + b.email;
   $('d-msg').textContent = '';
@@ -529,6 +557,21 @@ function fillSelects() {
   }
   for (let h = 1; h <= MAX_HOURS; h++) $('f-hours').append(new Option(h, h));
   $('f-hours').value = '2';
+  const savedColor = localStorage.getItem('drc_color') || '';
+  for (const key of ['', ...Object.keys(COLORS)]) {
+    const lab = el('label');
+    lab.title = key ? key[0].toUpperCase() + key.slice(1) : 'Auto: a new shade for every booking';
+    const input = el('input');
+    Object.assign(input, { type: 'radio', name: 'color', value: key, checked: key === savedColor });
+    input.setAttribute('aria-label', lab.title);
+    const box = el('span', '', key ? '' : 'A');
+    if (key) box.style.background = swatch(key).bg;
+    lab.append(input, box);
+    $('f-color').append(lab);
+  }
+  $('f-icon').append(new Option('none', ''));
+  for (const [key, emoji] of Object.entries(ICONS)) $('f-icon').append(new Option(`${emoji} ${key}`, key));
+  $('f-icon').value = localStorage.getItem('drc_icon') || '';
   $('f-who').value = localStorage.getItem('drc_who') || '';
   const n = new Date();
   const mins = Math.ceil((n.getHours() * 60 + n.getMinutes()) / 30) * 30;
@@ -564,11 +607,15 @@ async function submitBooking(e) {
   const hours = +$('f-hours').value;
   if (toMin(start) + hours * 60 <= toMin(nowStr())) { showMsg('This time has already passed.', 'error'); return; }
   localStorage.setItem('drc_who', who);
+  const color = (document.querySelector('#f-color input:checked') || {}).value || '';
+  const icon = $('f-icon').value;
+  localStorage.setItem('drc_color', color);
+  localStorage.setItem('drc_icon', icon);
   $('f-submit').disabled = true;
   showMsg('Sending…', 'note');
   try {
-    const data = await api('create', { start, hours, who });
-    showMsg(`Booked: "${data.booking.who}", ${spanText(data.booking)}.`, 'ok');
+    const data = await api('create', { start, hours, who, color, icon });
+    showMsg(`Booked: "${label(data.booking)}", ${spanText(data.booking)}.`, 'ok');
     state.cursor = dateOf(start);
     refresh();
   } catch (err) {
@@ -587,17 +634,17 @@ function showMsg(text, cls) {
 // Same rules as the server, but the data lives in this browser's localStorage.
 function demoApi(action, p) {
   const me = { email: 'you@example.com', admin: false };
-  let db = JSON.parse(localStorage.getItem('drc_demo_en') || 'null');
+  let db = JSON.parse(localStorage.getItem('drc_demo_v3') || 'null');
   if (!db) {
     const t = ymd(todayDate()), t1 = ymd(addDays(todayDate(), 1)), t3 = ymd(addDays(todayDate(), 3));
     db = { seq: 1, rows: [] };
-    [['team-a@example.com', 'Team Tetris VR', `${t1}T10:00`, `${t1}T14:00`],
-     ['anna@example.com', 'Anna: sound recording', `${t1}T16:00`, `${t1}T18:00`],
+    [['team-a@example.com', 'Team Tetris VR', `${t1}T10:00`, `${t1}T14:00`, 'blue', 'game'],
+     ['anna@example.com', 'Anna: sound recording', `${t1}T16:00`, `${t1}T18:00`, '', 'mic'],
      ['proj@example.com', 'Project Dark Forest', `${t3}T19:00`, `${ymd(addDays(todayDate(), 4))}T01:00`],
      ['you@example.com', 'Me: playtest', `${t}T20:00`, `${t}T22:00`]]
-      .forEach(([email, who, start, end]) => db.rows.push({ id: 'd' + db.seq, n: ++db.seq, email, who, start, end, status: 'active' }));
+      .forEach(([email, who, start, end, color = '', icon = '']) => db.rows.push({ id: 'd' + db.seq, n: ++db.seq, email, who, start, end, status: 'active', color, icon }));
   }
-  const save = () => localStorage.setItem('drc_demo_en', JSON.stringify(db));
+  const save = () => localStorage.setItem('drc_demo_v3', JSON.stringify(db));
   const now = nowStr();
   const pub = b => Object.assign({}, b, { mine: b.email === me.email, canDelete: me.admin || (b.email === me.email && b.end > now) });
   const fail = msg => Promise.reject(new ApiError('demo', msg));
@@ -611,7 +658,7 @@ function demoApi(action, p) {
     if (end <= now) return fail('This time has already passed');
     const clash = db.rows.find(b => b.status === 'active' && b.start < end && p.start < b.end);
     if (clash) return fail(`This time is taken: ${clash.who}, ${spanText(clash)}`);
-    const b = { id: 'd' + db.seq, n: ++db.seq, email: me.email, who: p.who, start: p.start, end, status: 'active' };
+    const b = { id: 'd' + db.seq, n: ++db.seq, email: me.email, who: p.who, start: p.start, end, status: 'active', color: p.color, icon: p.icon };
     db.rows.push(b);
     save();
     return Promise.resolve({ ok: true, me, booking: pub(b) });

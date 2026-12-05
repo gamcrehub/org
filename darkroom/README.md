@@ -40,6 +40,7 @@ There is no server, no database and no cost. Everything runs on free Google quot
 - One room. Start times go in 30-minute steps. A booking lasts 1 to 12 hours
   and starts at most 120 days ahead. Bookings cannot overlap.
 - A booking can run past midnight.
+- A booking can have a color and an icon. Without a color it gets an automatic shade.
 - "Who is booking" is required: a name, a team or a project, up to 60 characters.
 - A member deletes only their own bookings, and only before they end.
   An admin deletes any booking.
@@ -52,8 +53,8 @@ There is no server, no database and no cost. Everything runs on free Google quot
 **Bookings**: every booking. Deleted bookings are not erased:
 they get `status = deleted`, and `deleted_at` and `deleted_by` say when and by whom.
 
-| id | created_at | email | who | start | end | status | deleted_at | deleted_by |
-|---|---|---|---|---|---|---|---|---|
+| id | created_at | email | who | start | end | status | deleted_at | deleted_by | color | icon |
+|---|---|---|---|---|---|---|---|---|---|---|
 
 **Log**: the log. Rows are only added, never changed. One action is one row.
 
