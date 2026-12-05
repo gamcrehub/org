@@ -17,6 +17,9 @@
     @media (max-width: 700px) { body { padding: 20px 0.75rem 2rem; } }
     [hidden] { display: none !important; }
     .logo { display: block; max-width: 80%; height: auto; }
+    .ver { display: inline-block; vertical-align: middle; font-size: 0.8rem; font-weight: 600; color: #555;
+           background: #eee; border: 1px solid #ccc; border-radius: 999px; padding: 0.05rem 0.5rem; }
+    .gd { display: inline-block; width: 1em; height: 1em; vertical-align: -0.12em; }
     button, select, input { font: inherit; }
     button { cursor: pointer; }
     .note { color: var(--muted); }
@@ -39,6 +42,17 @@
     details.help summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; }
     details.help summary::-webkit-details-marker { display: none; }
     details.help li { margin-bottom: 0.3rem; }
+    details.help h3 { font-size: 1rem; margin: 1rem 0 0.25rem; }
+    details.help h4 { font-size: 0.9rem; margin: 0.75rem 0 0.25rem; }
+    details.help ol, details.help ul { max-width: 44rem; padding-left: 1.4rem; line-height: 1.45; }
+    details.help ul li { margin-bottom: 0.15rem; }
+    .warn { display: flex; gap: 0.6rem; align-items: center; width: fit-content; max-width: 100%; box-sizing: border-box;
+            margin: 0.75rem 0; padding: 0.5rem 0.8rem; color: #b00020; background: #fdecee;
+            border: 2px solid #e07a86; border-radius: 6px; line-height: 1.35; }
+    .warn-i { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1.6rem; height: 1.6rem;
+              border-radius: 50%; background: #c62828; color: #fff; font-weight: 800; font-size: 1.1rem; }
+    .warn [lang=en] { font-size: 0.85rem; }
+    details.help[open] summary { margin-bottom: 0.25rem; }
     .q { display: inline-flex; align-items: center; justify-content: center; flex: none;
          width: 1.3rem; height: 1.3rem; border-radius: 50%; background: #222; color: #fff; font-weight: bold; font-size: 0.85rem; }
 
@@ -167,6 +181,10 @@
     .slot.past { opacity: 0.6; }
     .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.4rem; align-content: start; }
     .empty { color: #aaa; font-size: 0.85rem; padding-top: 0.2rem; }
+    .gap { margin-left: 6.25rem; padding: 0.3rem 0; border-bottom: 1px solid #eee; font-size: 0.8rem; color: #999; }
+    .gap.now { color: #c62828; }
+    .nolessons { color: var(--muted); padding: 1rem 0; }
+    @media (max-width: 700px) { .gap { margin-left: 4.1rem; } }
     @media (max-width: 700px) {
       .slot { grid-template-columns: 3.6rem 1fr; gap: 0.5rem; }
       .cards { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); }
@@ -255,37 +273,65 @@
 
   <a href="index.html">&larr; Game Creation Hub</a>
 
-  <h1>Raspis</h1>
+  <h1>Raspis <span class="ver" title="Версия страницы">v0.1</span></h1>
 
   <p>Недельное расписание в удобном виде: поиск и фильтры по корпусу, аудитории, преподавателю, курсу и программе; день, неделя, месяц и свободные аудитории.</p>
 
+  <p class="warn" role="note"><span class="warn-i" aria-hidden="true">!</span>
+    <span><b>Не показывайте недельное расписание студентам.</b><br>
+    <span lang="en">Do not show the weekly schedule to students.</span></span></p>
+
   <details class="help">
-    <summary><span class="q" aria-hidden="true">?</span>Как пользоваться</summary>
+    <summary><span class="q" aria-hidden="true">?</span>How to use / Как пользоваться</summary>
+
+    <h3 lang="ru">Русский</h3>
+    <div lang="ru">
     <ol>
-      <li>Откройте файл недельного расписания: <b>.ods</b> (лучше) или <b>.csv</b>.
-        Можно перетащить его на страницу. Файл читается прямо в браузере и никуда не отправляется.
-        Страница запоминает его на этом устройстве; удалить — в меню «⋯».</li>
-      <li>Пришло новое недельное расписание — просто откройте и его. Оно добавится к уже открытым:
-        новые даты появятся, а даты, которые есть в обоих файлах, возьмутся из нового (исправленный файл заменяет старый).</li>
-      <li>Начните вводить в поиске код преподавателя, номер аудитории, корпус или код занятия — появятся подсказки,
-        выберите нужную. Enter ищет текст как есть (по коду, аудитории и заметкам; несколько слов — вместе).
-        Остальное — в фильтрах: корпус и этаж, аудитория, преподаватель, курс, программа, форма обучения, формат.</li>
-      <li>Нужный фильтр можно запомнить кнопкой «☆ Запомнить этот фильтр» — он появится вверху в строке «★ Мои».</li>
-      <li>Переключайте вид: <b>День</b>, <b>Неделя</b>, <b>Месяц</b> или <b>Аудитории</b> —
-        сетка «аудитория × пара» на день, свободные аудитории видны сразу.
-        Стрелки листают, «Сегодня» возвращает к текущей дате. Клавиши ← и → тоже листают.</li>
-      <li>Нажмите на занятие: откроется расшифровка кода, аудитория и данные Zoom, а также кнопки
-        «все занятия преподавателя», «вся неделя аудитории» и т. п.</li>
-      <li>Ссылку на страницу можно сохранить в закладки: фильтры и вид хранятся в адресе.
-        В меню «⋯» можно выгрузить выбранные занятия в календарь (.ics) или в таблицу (.csv).</li>
+      <li><b>Добавьте расписание:</b> «Открыть файл» (лучше .ods, можно .csv) или перетащите файл на страницу.
+        Файл читается в браузере, никуда не отправляется и запоминается на этом устройстве.</li>
+      <li data-drive hidden><b>С Google Диска:</b> кнопка «Google Диск» — выберите файл или Google-таблицу.
+        На телефоне так удобнее всего. Новую версию файла забирает «⟳ Обновить с Диска».</li>
+      <li><b>Новая неделя:</b> просто откройте новый файл. Новые даты добавятся, совпавшие возьмутся из нового файла.</li>
+      <li><b>Поиск:</b> начните вводить преподавателя, аудиторию, корпус или код занятия и выберите подсказку.</li>
+      <li><b>Фильтры:</b> корпус и этаж, аудитория, преподаватель, курс, программа, форма, формат.
+        «☆ Запомнить этот фильтр» сохраняет фильтр кнопкой.</li>
+      <li><b>Вид:</b> «День», «Неделя», «Месяц», «Аудитории» (свободные — зелёные). Стрелки и клавиши ← → листают даты.</li>
+      <li><b>Занятие:</b> нажмите на него — расшифровка кода, аудитория, Zoom.</li>
+      <li><b>Выгрузка:</b> меню «⋯» — в календарь (.ics) или в таблицу (.csv).</li>
     </ol>
-    <p>
-      Время — литовское (Europe/Vilnius). Код занятия: курс, затем первые три буквы фамилии
-      и первая буква имени преподавателя, затем код программы. <b>LR</b> в начале — заочная форма,
-      <b>MA</b> в конце — магистратура. В файле .ods онлайн-занятия обведены рамкой, и страница
-      показывает их меткой <span class="bd online">Zoom</span>; в .csv рамок нет.
-      Пожалуйста, не показывайте недельное расписание студентам.
-    </p>
+    <h4>Как читать</h4>
+    <ul>
+      <li>Время — литовское (Europe/Vilnius).</li>
+      <li>Код <code>3евса1</code>: курс 3, преподаватель <code>евса</code> (3 буквы фамилии + 1 буква имени), программа 1.</li>
+      <li><code>LR…</code> — заочная форма, <code>…MA</code> — магистратура.</li>
+      <li><span class="bd online">Zoom</span> — онлайн. В .ods онлайн-занятия обведены рамкой, в .csv рамок нет — лучше открывать .ods.</li>
+    </ul>
+    </div>
+
+    <h3 lang="en">English</h3>
+    <div lang="en">
+    <ol>
+      <li><b>Add the schedule:</b> "Открыть файл" (.ods is best, .csv works) or drag the file onto the page.
+        The file is read in your browser, is not sent anywhere, and stays on this device.</li>
+      <li data-drive hidden><b>From Google Drive:</b> the "Google Диск" button — pick the file or the Google Sheet.
+        This is the easiest way on a phone. "⟳ Обновить с Диска" gets the new version of the file.</li>
+      <li><b>A new week:</b> just open the new file. New dates are added; dates in both files come from the newer one.</li>
+      <li><b>Search:</b> start typing a teacher, a room, a building or a lesson code and pick a suggestion.</li>
+      <li><b>Filters:</b> building and floor, room, teacher, course, program, form, format.
+        "☆ Запомнить этот фильтр" saves a filter as a button.</li>
+      <li><b>Views:</b> "День" (day), "Неделя" (week), "Месяц" (month), "Аудитории" (rooms; free rooms are green).
+        The arrows and the ← → keys move through dates.</li>
+      <li><b>Lesson:</b> click it to see the decoded code, the room and Zoom.</li>
+      <li><b>Export:</b> the "⋯" menu — to a calendar (.ics) or a table (.csv).</li>
+    </ol>
+    <h4>How to read</h4>
+    <ul>
+      <li>Times are Lithuanian (Europe/Vilnius).</li>
+      <li>Code <code>3евса1</code>: course 3, teacher <code>евса</code> (3 letters of the surname + 1 of the first name), program 1.</li>
+      <li><code>LR…</code> — part-time, <code>…MA</code> — master's.</li>
+      <li><span class="bd online">Zoom</span> — online. In .ods online lessons have a frame; .csv has no frames, so .ods is better.</li>
+    </ul>
+    </div>
   </details>
 
   <p id="demo-note" class="demo" hidden>
@@ -296,7 +342,8 @@
 
   <div id="drop" class="drop" hidden>
     <p><b>Перетащите сюда файл расписания</b> (.ods или .csv)</p>
-    <p><button type="button" class="btn primary" data-act="open">Выбрать файл</button></p>
+    <p><button type="button" class="btn primary" data-act="open">Выбрать файл</button>
+       <button type="button" class="btn" data-act="drive" data-drive hidden><svg class="gd" viewBox="0 0 87.3 78" aria-hidden="true"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg> Выбрать на Google Диске</button></p>
     <p class="note">Файл обрабатывается только в вашем браузере. <a href="raspis.html?demo">Посмотреть демо</a></p>
   </div>
 
@@ -308,6 +355,8 @@
     <div class="src">
       <div class="info" id="src-info"></div>
       <button type="button" class="btn" data-act="open">Открыть файл</button>
+      <button type="button" class="btn" data-act="drive" data-drive hidden><svg class="gd" viewBox="0 0 87.3 78" aria-hidden="true"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg> Google Диск</button>
+      <button type="button" class="btn" data-act="refresh" id="refresh" hidden title="Скачать свежие версии файлов с Google Диска">⟳ Обновить с Диска</button>
       <details class="menu" id="menu">
         <summary class="btn" aria-label="Ещё">⋯</summary>
         <div class="items">
@@ -537,15 +586,22 @@ function csvGrid(text) {
   return rows.map(r => r.map(t => ({ t: t.trim(), n: '', bg: '', bd: false })));
 }
 
+/** Returns one schedule per sheet that looks like a weekly schedule; other sheets (like "info") are skipped. */
 async function readFile(name, buf) {
-  if (/\.csv$/i.test(name)) return extract(csvGrid(new TextDecoder().decode(buf)), name, 'csv');
+  if (/\.csv$/i.test(name)) return [extract(csvGrid(new TextDecoder().decode(buf)), name, 'csv')];
   const files = await unzipText(buf, ['content.xml']);
   if (!files['content.xml']) throw new Error('В архиве нет content.xml: это не .ods?');
+  const out = [];
   let lastErr;
   for (const sh of odsSheets(files['content.xml'])) {
-    try { return extract(sh.rows, name, 'ods'); } catch (e) { lastErr = e; }
+    try {
+      const data = extract(sh.rows, name, 'ods');
+      data.sheet = sh.name;
+      out.push(data);
+    } catch (e) { lastErr = e; }
   }
-  throw lastErr || new Error('В файле нет листов с расписанием');
+  if (!out.length) throw lastErr || new Error('В файле нет листов с расписанием');
+  return out;
 }
 
 // ================================================================ Grid → data
@@ -1085,12 +1141,32 @@ function renderDay() {
   const now = slotNow(d);
   let html = noDataNote(d, d);
   if (!html) {
-    html = DATA.slots.map((s, si) => {
-      const here = list.filter(l => l.sl[0] <= si && si <= l.sl[1]);
+    const per = DATA.slots.map((s, si) => list.filter(l => l.sl[0] <= si && si <= l.sl[1]));
+    const slotHtml = si => {
+      const s = DATA.slots[si];
       const cls = 'slot' + (si === now.idx ? ' now' : si <= now.past ? ' past' : '');
       return `<div class="${cls}"><div class="st"><b>${s.s}</b>${s.e}<br>${si + 1} пара</div>
-        <div class="cards">${here.length ? here.map(l => card(l, l.sl[0] < si)).join('') : '<span class="empty">—</span>'}</div></div>`;
-    }).join('');
+        <div class="cards">${per[si].length ? per[si].map(l => card(l, l.sl[0] < si)).join('') : '<span class="empty">—</span>'}</div></div>`;
+    };
+    if (!anyFilter()) {
+      html = DATA.slots.map((s, si) => slotHtml(si)).join('');
+    } else if (!list.length) {
+      html = '<p class="nolessons">В этот день подходящих занятий нет.</p>';
+    } else {
+      // With a filter: only the slots with lessons; a gap between them is one thin line.
+      const busy = per.map(x => x.length > 0);
+      const first = busy.indexOf(true), last = busy.lastIndexOf(true);
+      html = '';
+      for (let si = first; si <= last; si++) {
+        if (busy[si]) { html += slotHtml(si); continue; }
+        let end = si;
+        while (end + 1 <= last && !busy[end + 1]) end++;
+        const n = end - si + 1;
+        html += `<div class="gap${si <= now.idx && now.idx <= end ? ' now' : ''}">свободно ${DATA.slots[si].s}–${DATA.slots[end].e}
+          · ${n === 1 ? (si + 1) + ' пара' : (si + 1) + '–' + (end + 1) + ' пары'}</div>`;
+        si = end;
+      }
+    }
   }
   $('view').innerHTML = html;
 }
@@ -1121,7 +1197,12 @@ function renderWeek() {
   if (WIDE.matches) {
     let html = '<div class="wk"><div class="h"></div>' + days.map((d, i) =>
       `<div class="h${d === today ? ' today' : ''}" data-day="${d}" title="Открыть день">${WD[i]} ${D.dm(d)}</div>`).join('');
+    // With a filter, rows that are empty all week at the start and the end are left out.
+    const busy = DATA.slots.map((s, si) => per.some(list => list.some(l => l.sl[0] <= si && si <= l.sl[1])));
+    const lo = anyFilter() && busy.includes(true) ? busy.indexOf(true) : 0;
+    const hi = anyFilter() && busy.includes(true) ? busy.lastIndexOf(true) : DATA.slots.length - 1;
     DATA.slots.forEach((s, si) => {
+      if (si < lo || si > hi) return;
       html += `<div class="t"><b>${s.s}</b>${s.e}</div>`;
       days.forEach((d, i) => {
         const n = slotNow(d);
@@ -1355,6 +1436,141 @@ function exportIcs() {
   download(filterName() + '.ics', L.join('\r\n'), 'text/calendar;charset=utf-8');
 }
 
+// ================================================================ Google Drive
+
+/**
+ * Picking a schedule on Google Drive. The page asks only for drive.file: access to the files the
+ * user picks here, nothing else on the Drive. A Google Sheet is downloaded as .ods, so borders
+ * and notes stay. Setup: raspis/README.md, section "Google Drive".
+ */
+const CONFIG = {
+  CLIENT_ID: '376541915-3a3bmsrurj7on1u89qv4k3pq0r1h31d3.apps.googleusercontent.com',
+  API_KEY: '',          // Google Cloud → Credentials → API key, restricted to gamcrehub.github.io
+  APP_ID: '376541915',  // project number: the start of the Client ID
+};
+const DRIVE_ON = !!(CONFIG.CLIENT_ID && CONFIG.API_KEY && CONFIG.APP_ID);
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const MIME_SHEET = 'application/vnd.google-apps.spreadsheet';
+const MIME_ODS = 'application/vnd.oasis.opendocument.spreadsheet';
+
+const scripts = {};
+function loadScript(src) {
+  return scripts[src] || (scripts[src] = new Promise((ok, fail) => {
+    const el = document.createElement('script');
+    el.src = src;
+    el.async = true;
+    el.onload = ok;
+    el.onerror = () => { delete scripts[src]; fail(new Error('Не удалось загрузить Google (' + src.split('/')[2] + '). Проверьте интернет.')); };
+    document.head.appendChild(el);
+  }));
+}
+function driveInit() {
+  return Promise.all([
+    loadScript('https://accounts.google.com/gsi/client'),
+    loadScript('https://apis.google.com/js/api.js').then(() => new Promise(ok => gapi.load('picker', ok))),
+  ]);
+}
+
+let tokenClient = null, token = '', tokenExp = 0;
+/** Google shows its sign-in window only the first time; later the token comes back at once. */
+function getToken() {
+  if (token && Date.now() < tokenExp - 60000) return Promise.resolve(token);
+  return new Promise((ok, fail) => {
+    if (!tokenClient) tokenClient = google.accounts.oauth2.initTokenClient({ client_id: CONFIG.CLIENT_ID, scope: DRIVE_SCOPE, callback: () => {} });
+    tokenClient.callback = r => {
+      if (r.error) { fail(new Error('Google не дал доступ к Диску: ' + (r.error_description || r.error))); return; }
+      token = r.access_token;
+      tokenExp = Date.now() + (r.expires_in || 3600) * 1000;
+      ok(token);
+    };
+    tokenClient.error_callback = e => fail(new Error(e && e.type === 'popup_closed' ? 'Окно входа в Google закрыто.' :
+      e && e.type === 'popup_failed_to_open' ? 'Браузер заблокировал окно входа в Google: разрешите всплывающие окна для этого сайта.' :
+      'Не удалось войти в Google.'));
+    tokenClient.requestAccessToken({ prompt: '' });
+  });
+}
+
+async function driveFetch(path, tok) {
+  const res = await fetch('https://www.googleapis.com/drive/v3/files/' + path, { headers: { Authorization: 'Bearer ' + tok } });
+  if (res.ok) return res;
+  if (res.status === 401) { token = ''; throw new Error('Вход в Google истёк. Нажмите ещё раз.'); }
+  let reason = '';
+  try { reason = ((await res.json()).error || {}).message || ''; } catch (e) { /* not JSON */ }
+  if (res.status === 404) throw new Error('Файл не найден или к нему больше нет доступа. Выберите его заново кнопкой «Google Диск».');
+  if (res.status === 403) throw new Error('Google Диск не разрешает скачать файл' + (reason ? ': ' + reason : '') + '. Возможно, владелец запретил скачивание.');
+  throw new Error('Google Диск ответил ошибкой ' + res.status + (reason ? ': ' + reason : ''));
+}
+
+async function downloadFromDrive(files, tok) {
+  const items = [], errors = [];
+  for (const f of files) {
+    try {
+      const meta = await (await driveFetch(f.id + '?fields=id,name,mimeType,modifiedTime&supportsAllDrives=true', tok)).json();
+      const native = meta.mimeType === MIME_SHEET;
+      const res = await driveFetch(meta.id + (native ? '/export?mimeType=' + encodeURIComponent(MIME_ODS) : '?alt=media&supportsAllDrives=true'), tok);
+      let name = meta.name;
+      if (native) name += '.ods';
+      else if (meta.mimeType === 'text/csv' && !/\.csv$/i.test(name)) name += '.csv';
+      items.push({ name, buf: await res.arrayBuffer(), drive: { id: meta.id, name: meta.name, modified: meta.modifiedTime } });
+    } catch (e) {
+      errors.push((f.name || 'Файл') + ': ' + e.message);
+    }
+  }
+  return { items, errors };
+}
+
+async function pickFromDrive() {
+  showError('');
+  try {
+    await driveInit();
+    const tok = await getToken();
+    const docs = await new Promise(resolve => {
+      const mimes = [MIME_SHEET, MIME_ODS, 'text/csv'].join(',');
+      const mine = new google.picker.DocsView(google.picker.ViewId.DOCS).setMimeTypes(mimes).setOwnedByMe(true).setMode(google.picker.DocsViewMode.LIST);
+      const shared = new google.picker.DocsView(google.picker.ViewId.DOCS).setMimeTypes(mimes).setOwnedByMe(false).setMode(google.picker.DocsViewMode.LIST);
+      const drives = new google.picker.DocsView(google.picker.ViewId.DOCS).setMimeTypes(mimes).setEnableDrives(true).setMode(google.picker.DocsViewMode.LIST);
+      new google.picker.PickerBuilder()
+        .addView(mine).addView(shared).addView(drives)
+        .enableFeature(google.picker.Feature.MULTISELECT_ENABLED)
+        .enableFeature(google.picker.Feature.SUPPORT_DRIVES)
+        .setOAuthToken(tok).setDeveloperKey(CONFIG.API_KEY).setAppId(CONFIG.APP_ID)
+        .setLocale('ru').setTitle('Выберите недельное расписание')
+        .setCallback(d => {
+          if (d.action === google.picker.Action.PICKED) resolve(d.docs);
+          else if (d.action === google.picker.Action.CANCEL) resolve([]);
+        })
+        .build().setVisible(true);
+    });
+    if (!docs.length) return;
+    showOk('Загружаю с Google Диска…');
+    const { items, errors } = await downloadFromDrive(docs.map(d => ({ id: d.id, name: d.name })), tok);
+    await ingest(items, errors);
+  } catch (e) {
+    console.error(e);
+    showOk('');
+    showError(e.message || String(e));
+  }
+}
+
+/** Downloads every Drive file of the schedule again: new sheets and corrections come in, deleted sheets go. */
+async function refreshDrive() {
+  const files = [];
+  for (const s of SOURCES) if (s.drive && !files.some(f => f.id === s.drive.id)) files.push({ id: s.drive.id, name: s.drive.name });
+  if (!files.length) return;
+  showError('');
+  try {
+    await driveInit();
+    const tok = await getToken();
+    showOk('Обновляю с Google Диска…');
+    const { items, errors } = await downloadFromDrive(files, tok);
+    await ingest(items, errors);
+  } catch (e) {
+    console.error(e);
+    showOk('');
+    showError(e.message || String(e));
+  }
+}
+
 // ================================================================ Loading and events
 
 function showError(msg) { $('err').textContent = msg || ''; }
@@ -1378,11 +1594,13 @@ function srcInfo() {
     const t = new Date(s.imported);
     const when = s.kind === 'demo' ? '' : ' · открыт ' + t.toLocaleDateString('ru-RU') + ' ' + t.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
     const csv = s.kind === 'csv' ? ' · CSV: без рамок онлайн и заметок, лучше .ods' : '';
-    const del = SOURCES.length > 1 ? ` <button type="button" class="linkbtn" data-unload="${i}" title="Убрать этот файл">убрать</button>` : '';
-    return `<li><b>${esc(s.title || s.file)}</b> ${D.dm(s.from)}–${D.dm(s.to)} <span class="note">${esc(s.file)}${when}${csv}</span>${del}</li>`;
+    const drive = s.drive ? ' · Google Диск' + (s.drive.modified ? ', изменён ' + new Date(s.drive.modified).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '') : '';
+    const del = SOURCES.length > 1 ? ` <button type="button" class="linkbtn" data-unload="${i}" title="Убрать этот период">убрать</button>` : '';
+    return `<li><b>${esc(s.title || s.file)}</b> ${D.dm(s.from)}–${D.dm(s.to)} <span class="note">${esc(s.drive ? s.drive.name : s.file)}${s.sheet ? ', лист «' + esc(s.sheet) + '»' : ''}${drive}${when}${csv}</span>${del}</li>`;
   });
   $('src-info').innerHTML = `<b>Расписание ${periodsText()}</b> · ${lessonsWord(DATA.lessons.length)}
-    <details class="fl"><summary>${plural(SOURCES.length, 'файл', 'файла', 'файлов')}</summary><ul class="files">${files.join('')}</ul></details>`;
+    <details class="fl"><summary>${plural(SOURCES.length, 'период', 'периода', 'периодов')}</summary><ul class="files">${files.join('')}</ul></details>`;
+  $('refresh').hidden = !DRIVE_ON || !SOURCES.some(s => s.drive);
 }
 
 function save() {
@@ -1405,37 +1623,46 @@ function start(sources) {
   render();
 }
 
-async function openFiles(files) {
+/**
+ * Adds files to the schedule. items: [{name, buf, drive?}]. A file from Google Drive first drops
+ * what was read from it before, so a refresh also removes sheets deleted on Drive.
+ */
+async function ingest(items, errors = []) {
   showError('');
   showOk('');
   let list = DEMO ? [] : SOURCES.slice();
   const msgs = [];
-  let firstNew = '';
-  for (const file of files) {
+  for (const it of items) {
     try {
-      const data = await readFile(file.name, await file.arrayBuffer());
-      const res = addSource(list, data);
-      const lostOds = data.kind === 'csv' && list.some(s => s.kind === 'ods' && !res.list.includes(s));
-      list = res.list;
-      if (!firstNew || data.from < firstNew) firstNew = data.from;
-      msgs.push(`${data.title || data.file}: ${D.dm(data.from)}–${D.dm(data.to)}, ${lessonsWord(data.lessons.length)}` +
-        (res.replaced ? ` (заменил ${plural(res.replaced, 'прежний файл', 'прежних файла', 'прежних файлов')} за те же даты)` : '') +
-        (res.partly ? ' (совпавшие даты взяты из нового файла)' : '') +
-        (lostOds ? '. Внимание: CSV заменил .ods — в CSV нет рамок онлайн-занятий и заметок, лучше открыть .ods' : ''));
+      const sets = await readFile(it.name, it.buf);
+      if (it.drive) list = list.filter(s => !(s.drive && s.drive.id === it.drive.id));
+      for (const data of sets) {
+        if (it.drive) data.drive = it.drive;
+        const res = addSource(list, data);
+        const lostOds = data.kind === 'csv' && list.some(s => s.kind === 'ods' && !res.list.includes(s));
+        list = res.list;
+        msgs.push(`${data.title || data.sheet || data.file}: ${D.dm(data.from)}–${D.dm(data.to)}, ${lessonsWord(data.lessons.length)}` +
+          (res.replaced ? ` (заменил ${plural(res.replaced, 'прежний файл', 'прежних файла', 'прежних файлов')} за те же даты)` : '') +
+          (res.partly ? ' (совпавшие даты взяты из нового файла)' : '') +
+          (lostOds ? '. Внимание: CSV заменил .ods — в CSV нет рамок онлайн-занятий и заметок, лучше открыть .ods' : ''));
+      }
     } catch (e) {
       console.error(e);
-      showError(file.name + ': ' + (e.message || String(e)));
+      errors.push(it.name + ': ' + (e.message || String(e)));
     }
   }
+  showError(errors.join('\n'));
   if (!msgs.length) return;
   if (DEMO) { history.replaceState(null, '', location.pathname); $('demo-note').hidden = true; }
   SOURCES = list;
   save();
   st.d = '';
-  const today = vilnius().date;
   start(list);
-  if (!DATA.covered.has(today) || today < firstNew) { /* keep the date start() chose */ }
   showOk('Добавлено: ' + msgs.join('; ') + '.');
+}
+
+async function openFiles(files) {
+  ingest(await Promise.all(files.map(async f => ({ name: f.name, buf: await f.arrayBuffer() }))));
 }
 
 function unload(i) {
@@ -1463,6 +1690,8 @@ document.addEventListener('click', e => {
     const a = act.dataset.act;
     $('menu').open = false;
     if (a === 'open') $('file').click();
+    else if (a === 'drive') pickFromDrive();
+    else if (a === 'refresh') refreshDrive();
     else if (a === 'ics') exportIcs();
     else if (a === 'csv') exportCsv();
     else if (a === 'forget') {
@@ -1474,6 +1703,8 @@ document.addEventListener('click', e => {
     return;
   }
   if (!t.closest('#menu')) $('menu').open = false;
+  const un = t.closest('[data-unload]');
+  if (un) { unload(+un.dataset.unload); return; }
   if (!$('app').contains(t)) return;
   const id = t.closest('[data-id]');
   if (id) { openDetail(id.dataset.id); return; }
@@ -1660,6 +1891,10 @@ setInterval(() => { if (DATA && !$('dlg').open && (st.v === 'day' || st.v === 'r
 // ================================================================ Boot
 
 (function boot() {
+  if (DRIVE_ON) {
+    document.querySelectorAll('[data-drive]').forEach(b => { b.hidden = false; });
+    setTimeout(() => driveInit().catch(() => {}), 500);
+  }
   if (!readHash()) {
     const saved = localStorage.getItem(STORE_UI);
     if (saved) { location.hash = saved; readHash(); }
