@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dark Room Controller — Game Creation Hub</title>
+
+  <style>
+    body {
+      max-width: 1100px;
+      margin: 0;
+      padding: 40px 1rem 1rem 100px;
+      font-family: system-ui, sans-serif;
+    }
+    @media (max-width: 600px) { body { padding: 25px 1rem 1rem 25px; } }
+    [hidden] { display: none !important; }
+    .logo { display: block; max-width: 80%; height: auto; }
+    button, select, input { font: inherit; }
+    .note { color: #666; }
+    .error { color: #b00020; }
+    .ok { color: #1b7a2b; }
+    .demo { background: #fff3cd; padding: 0.5rem 0.75rem; }
+
+    details { margin: 1rem 0; }
+    details li { margin-bottom: 0.3rem; }
+    details h3 { font-size: 1rem; margin: 1rem 0 0.25rem; }
+
+    #book { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin: 1rem 0 0.5rem; }
+    #book label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.9rem; }
+    #f-who { width: 16rem; max-width: 100%; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 1.5rem 0 0.5rem; }
+    .toolbar .label { font-weight: bold; min-width: 12rem; }
+    .toolbar .spacer { flex: 1; }
+    .views button[aria-pressed="true"] { font-weight: bold; background: #ddd; }
+
+    /* Day and week */
+    .cal-scroll { height: 560px; overflow-y: auto; border: 1px solid #ccc; }
+    .cal-grid { display: flex; min-width: 100%; }
+    .times { width: 48px; flex: none; }
+    .times div { height: 40px; font-size: 0.75rem; color: #666; text-align: right; padding-right: 4px; box-sizing: border-box; transform: translateY(-0.5em); }
+    .day { flex: 1; min-width: 0; border-left: 1px solid #ccc; }
+    .head { position: sticky; top: 0; z-index: 3; height: 2rem; line-height: 2rem; text-align: center;
+            background: #f4f4f4; border-bottom: 1px solid #ccc; font-size: 0.85rem; white-space: nowrap; overflow: hidden; }
+    .times .head { transform: none; }
+    .head.today { background: #222; color: #fff; }
+    .head .short { display: none; }
+    @media (max-width: 700px) { .week .head .long { display: none; } .week .head .short { display: inline; } }
+    .body { position: relative; height: 960px; cursor: pointer;
+            background: repeating-linear-gradient(to bottom, #e3e3e3 0 1px, transparent 1px 20px, #f0f0f0 20px 21px, transparent 21px 40px); }
+    .body.past { background-color: #fafafa; }
+    .bk { position: absolute; left: 2px; right: 2px; overflow: hidden; box-sizing: border-box; padding: 1px 4px;
+          font-size: 0.75rem; line-height: 1.25; border-radius: 3px; cursor: pointer; z-index: 1; }
+    .bk.mine { outline: 2px solid #222; outline-offset: -2px; }
+    .now { position: absolute; left: 0; right: 0; height: 2px; background: #d00; z-index: 2; pointer-events: none; }
+
+    /* Month */
+    .month { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid #ccc; border-left: 1px solid #ccc; }
+    .month > div { border-right: 1px solid #ccc; border-bottom: 1px solid #ccc; min-height: 90px; padding: 2px; min-width: 0; }
+    .month .wd { min-height: 0; text-align: center; background: #f4f4f4; font-size: 0.85rem; padding: 4px; }
+    .month .other { background: #fafafa; color: #999; }
+    .month .num { font-size: 0.85rem; cursor: pointer; }
+    .month .today .num { background: #222; color: #fff; padding: 0 4px; border-radius: 3px; }
+    .chip { font-size: 0.72rem; padding: 1px 3px; margin-top: 2px; border-radius: 3px; cursor: pointer;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chip.mine { outline: 1px solid #222; outline-offset: -1px; }
+    .more { font-size: 0.72rem; color: #555; cursor: pointer; margin-top: 2px; }
+
+    dialog { max-width: 22rem; }
+    dialog h3 { margin-top: 0; overflow-wrap: anywhere; }
+  </style>
+</head>
+
+<body>
+
+  <img src="img/gch_logo.png" alt="Game Creation Hub logo" class="logo">
+
+  <a href="index.html">&larr; Game Creation Hub</a>
+
+  <h1>Dark Room Controller</h1>
+
+  <p>Dark Room schedule: see when the room is free and book your time.</p>
+
+  <details>
+    <summary>How to use / Как пользоваться</summary>
+    <h3>English</h3>
+    <ol>
+      <li>Sign in with Google. Only Hub members have access. If your address is not on the list,
+        write to <a href="mailto:gchubadmin@gmail.com">gchubadmin@gmail.com</a>.</li>
+      <li>Pick a day, a start time and how many hours you need. You can also click a free slot
+        in the calendar: the day and time fill in for you.</li>
+      <li>Enter who is booking: your name, your team or your project.</li>
+      <li>Click "Book". Everyone sees the booking at once. If the time is already taken,
+        the booking is not created.</li>
+      <li>Not coming? Cancel early: click your booking in the calendar and click "Delete booking".
+        You can delete only your own bookings, and only before they end.</li>
+    </ol>
+    <p>
+      Switch the calendar with "Day", "Week" and "Month". The arrows move back and forward,
+      "Today" returns to the current date. Your own bookings have a dark outline.
+      Every booking and every deletion goes to the Hub log.
+    </p>
+    <h3 lang="ru">Русский</h3>
+    <div lang="ru">
+    <ol>
+      <li>Войди через Google. Доступ есть только у участников Хаба. Если твоего адреса нет в списке,
+        напиши на <a href="mailto:gchubadmin@gmail.com">gchubadmin@gmail.com</a>.</li>
+      <li>Выбери день (Day), время начала (Start) и сколько часов тебе нужно (Hours).
+        Можно просто кликнуть по свободному месту в календаре: день и время подставятся сами.</li>
+      <li>В поле «Who is booking» напиши, кто бронирует: своё имя, команду или проект.</li>
+      <li>Нажми «Book». Бронь сразу увидят все. Если время уже занято, бронь не создастся.</li>
+      <li>Не придёшь — сними бронь заранее: кликни по ней в календаре и нажми «Delete booking».
+        Удалить можно только свою бронь и только пока она не закончилась.</li>
+    </ol>
+    <p>
+      Вид календаря переключается кнопками «Day», «Week», «Month». Стрелки листают,
+      «Today» возвращает к текущей дате. Твои брони обведены тёмной рамкой.
+      Каждое бронирование и удаление записывается в журнал Хаба.
+    </p>
+    </div>
+  </details>
+
+  <p id="demo-note" class="demo" hidden>
+    Demo mode: no server is connected. Bookings are stored only in this browser.
+  </p>
+
+  <div id="gate">
+    <p id="gate-text">Sign in with Google to see the schedule and book.</p>
+    <div id="gbtn"></div>
+  </div>
+
+  <p id="whoami" hidden>
+    <span id="me-label">Signed in as</span> <b id="me-email"></b><span id="me-admin"></span><span id="signout-wrap"> · <a href="#" id="signout">Sign out</a></span>
+  </p>
+
+  <div id="app" hidden>
+
+    <h2>Book</h2>
+
+    <form id="book">
+      <label>Day <input type="date" id="f-date" required></label>
+      <label>Start <select id="f-start"></select></label>
+      <label>Hours <select id="f-hours"></select></label>
+      <label>Who is booking
+        <input type="text" id="f-who" maxlength="60" placeholder="Name, team or project" required>
+      </label>
+      <button type="submit" id="f-submit">Book</button>
+    </form>
+    <p id="f-end" class="note"></p>
+    <p id="msg"></p>
+
+    <div class="toolbar">
+      <button type="button" id="prev" aria-label="Back">&lsaquo;</button>
+      <button type="button" id="today">Today</button>
+      <button type="button" id="next" aria-label="Forward">&rsaquo;</button>
+      <span class="label" id="label"></span>
+      <span class="spacer"></span>
+      <span class="views">
+        <button type="button" data-view="day">Day</button>
+        <button type="button" data-view="week">Week</button>
+        <button type="button" data-view="month">Month</button>
+      </span>
+    </div>
+
+    <div id="cal"></div>
+    <p id="status" class="note"></p>
+  </div>
+
+  <dialog id="dlg">
+    <h3 id="d-who"></h3>
+    <p id="d-time"></p>
+    <p id="d-email" class="note"></p>
+    <p id="d-msg" class="error"></p>
+    <form method="dialog">
+      <button type="button" id="d-del">Delete booking</button>
+      <button>Close</button>
+    </form>
+  </dialog>
+
+  <hr>
+
+  (c) Game Creation Hub, 2026
+
+<script>
+// ---------------------------------------------------------------- Settings
+// Put the deployed Apps Script URL and the OAuth Client ID here (see darkroom/README.md).
+// While these are empty, the page runs in demo mode.
+const CONFIG = {
+  API_URL: '',
+  CLIENT_ID: '',
+};
+const MAX_HOURS = 12;
+const HOUR_PX = 40;
+const PX_PER_MIN = HOUR_PX / 60;
+const LOCALE = 'en-GB';
+
+const DEMO = !CONFIG.API_URL || !CONFIG.CLIENT_ID || new URLSearchParams(location.search).has('demo');
+
+// ---------------------------------------------------------------- Dates
+// A booking time is a string "YYYY-MM-DDTHH:MM" in the Hub's local time.
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const startOfWeek = d => addDays(d, -((d.getDay() + 6) % 7));
+const toMin = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13) || 0, +s.slice(14, 16) || 0) / 60000;
+const fromMin = m => new Date(m * 60000).toISOString().slice(0, 16);
+const hm = s => s.slice(11, 16);
+const nowStr = () => { const d = new Date(); return `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const todayDate = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const fmtDay = d => d.toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
+const fmtLong = d => d.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const dateOf = s => new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+
+function spanText(b) {
+  const sameDay = b.start.slice(0, 10) === b.end.slice(0, 10) || b.end.slice(11) === '00:00' && toMin(b.end) - toMin(b.start) <= 1440;
+  const first = fmtDay(dateOf(b.start));
+  return sameDay
+    ? `${first}, ${hm(b.start)}–${b.end.slice(11) === '00:00' ? '24:00' : hm(b.end)}`
+    : `${first}, ${hm(b.start)} – ${fmtDay(dateOf(b.end))}, ${hm(b.end)}`;
+}
+
+function colors(b) {
+  const h = Math.round((b.n * 137.508) % 360);
+  return { background: `hsl(${h} 70% 87%)`, borderLeft: `3px solid hsl(${h} 55% 40%)` };
+}
+
+// ---------------------------------------------------------------- State
+const state = {
+  view: localStorage.getItem('drc_view') || 'week',
+  cursor: todayDate(),
+  bookings: [],
+  me: null,
+  token: null,
+  loading: 0,
+  scrollTop: 8 * HOUR_PX,  // day and week scroll position, starts at 08:00
+};
+
+// ---------------------------------------------------------------- API
+class ApiError extends Error {
+  constructor(code, message) { super(message); this.code = code; }
+}
+
+async function api(action, params = {}) {
+  if (DEMO) return demoApi(action, params);
+  if (!state.token || tokenExp(state.token) < Date.now() / 1000 + 30) throw new ApiError('auth', 'Session expired, please sign in again');
+  let data;
+  try {
+    const res = await fetch(CONFIG.API_URL, {
+      method: 'POST',
+      body: JSON.stringify(Object.assign({ action, idToken: state.token }, params)),
+    });
+    data = await res.json();
+  } catch (e) {
+    throw new ApiError('network', 'Cannot reach the server. Please try again.');
+  }
+  if (!data.ok) throw new ApiError(data.code, data.error);
+  if (data.me) setMe(data.me);
+  return data;
+}
+
+function handleError(err, where) {
+  if (err.code === 'auth' || err.code === 'denied') {
+    signOut(false);
+    showGate(err.message, err.code === 'denied');
+    return;
+  }
+  where.textContent = err.message;
+  where.className = 'error';
+}
+
+// ---------------------------------------------------------------- Google sign-in
+function tokenPayload(t) {
+  const part = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+  const bytes = Uint8Array.from(atob(part), c => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+const tokenExp = t => { try { return tokenPayload(t).exp; } catch (e) { return 0; } };
+
+function setToken(t) {
+  state.token = t;
+  localStorage.setItem('drc_token', t);
+  setMe({ email: tokenPayload(t).email, admin: false });
+  enterApp();
+}
+
+function setMe(me) {
+  state.me = me;
+  $('me-email').textContent = me.email;
+  $('me-admin').textContent = me.admin ? ' (admin)' : '';
+}
+
+function signOut(manual) {
+  state.token = null;
+  state.me = null;
+  localStorage.removeItem('drc_token');
+  if (manual && window.google) google.accounts.id.disableAutoSelect();
+  $('app').hidden = true;
+  $('whoami').hidden = true;
+  showGate('Sign in with Google to see the schedule and book.');
+}
+
+function showGate(text, isError) {
+  $('gate').hidden = false;
+  $('gate-text').textContent = text;
+  $('gate-text').className = isError ? 'error' : '';
+}
+
+function loadGoogle() {
+  const s = document.createElement('script');
+  s.src = 'https://accounts.google.com/gsi/client';
+  s.async = true;
+  s.onload = () => {
+    google.accounts.id.initialize({ client_id: CONFIG.CLIENT_ID, callback: r => setToken(r.credential), auto_select: true });
+    google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'en' });
+    if (!state.token) google.accounts.id.prompt();
+  };
+  s.onerror = () => showGate('Could not load Google sign-in. Check your connection or ad blocker.', true);
+  document.head.appendChild(s);
+}
+
+function enterApp() {
+  $('gate').hidden = true;
+  $('whoami').hidden = false;
+  $('app').hidden = false;
+  refresh();
+}
+
+// ---------------------------------------------------------------- Calendar
+function viewRange() {
+  const c = state.cursor;
+  if (state.view === 'day') return [c, addDays(c, 1)];
+  if (state.view === 'week') { const s = startOfWeek(c); return [s, addDays(s, 7)]; }
+  const s = startOfWeek(new Date(c.getFullYear(), c.getMonth(), 1));
+  return [s, addDays(s, 42)];
+}
+
+function viewLabel() {
+  const c = state.cursor;
+  if (state.view === 'day') return fmtLong(c);
+  if (state.view === 'week') {
+    const s = startOfWeek(c), e = addDays(s, 6);
+    return `${s.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })} – ${e.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  }
+  return c.toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' });
+}
+
+async function refresh() {
+  const [from, to] = viewRange();
+  const ticket = ++state.loading;
+  $('status').textContent = 'Loading…';
+  $('status').className = 'note';
+  try {
+    const data = await api('list', { from: ymd(from), to: ymd(to) });
+    if (ticket !== state.loading) return;
+    state.bookings = data.bookings;
+    $('status').textContent = '';
+    render();
+  } catch (err) {
+    if (ticket === state.loading) handleError(err, $('status'));
+  }
+}
+
+function render() {
+  $('label').textContent = viewLabel();
+  document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === state.view));
+  const cal = $('cal');
+  cal.textContent = '';
+  if (state.view === 'month') {
+    renderMonth(cal);
+  } else {
+    const [from] = viewRange();
+    const days = state.view === 'day' ? [from] : [0, 1, 2, 3, 4, 5, 6].map(i => addDays(from, i));
+    const scroller = renderGrid(cal, days);
+    scroller.scrollTop = state.scrollTop;
+    scroller.onscroll = () => { state.scrollTop = scroller.scrollTop; };
+  }
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function openDay(d) {
+  state.view = 'day';
+  state.cursor = d;
+  saveView();
+  refresh();
+}
+
+function renderGrid(cal, days) {
+  const scroller = el('div', 'cal-scroll');
+  const grid = el('div', 'cal-grid' + (days.length > 1 ? ' week' : ''));
+  const times = el('div', 'times');
+  times.append(el('div', 'head', ''));
+  for (let h = 0; h < 24; h++) times.append(el('div', '', h ? `${pad(h)}:00` : ''));
+  grid.append(times);
+
+  const now = nowStr();
+  const today = ymd(todayDate());
+  for (const d of days) {
+    const key = ymd(d);
+    const col = el('div', 'day');
+    const head = el('div', 'head' + (key === today ? ' today' : ''));
+    head.append(el('span', 'long', fmtDay(d)), el('span', 'short', `${WD[(d.getDay() + 6) % 7]} ${d.getDate()}`));
+    head.title = 'Open day';
+    head.style.cursor = 'pointer';
+    head.onclick = () => openDay(d);
+    const body = el('div', 'body' + (key < today ? ' past' : ''));
+    body.onclick = e => {
+      if (e.target !== body) return;
+      const mins = Math.floor(e.offsetY / PX_PER_MIN / 30) * 30;
+      prefill(key, `${pad(Math.floor(mins / 60))}:${pad(mins % 60)}`);
+    };
+
+    const dayStart = toMin(key), dayEnd = dayStart + 1440;
+    for (const b of state.bookings) {
+      const s = toMin(b.start), e = toMin(b.end);
+      if (e <= dayStart || s >= dayEnd) continue;
+      const top = (Math.max(s, dayStart) - dayStart) * PX_PER_MIN;
+      const height = (Math.min(e, dayEnd) - Math.max(s, dayStart)) * PX_PER_MIN;
+      const box = el('div', 'bk' + (b.mine ? ' mine' : ''));
+      Object.assign(box.style, colors(b), { top: top + 'px', height: height - 1 + 'px' });
+      box.append(el('div', '', `${hm(b.start)}–${hm(b.end)}`), el('b', '', b.who));
+      box.title = `${b.who}\n${spanText(b)}`;
+      box.onclick = () => openBooking(b);
+      body.append(box);
+    }
+    if (key === today) {
+      const line = el('div', 'now');
+      line.style.top = (toMin(now) - dayStart) * PX_PER_MIN + 'px';
+      body.append(line);
+    }
+    col.append(head, body);
+    grid.append(col);
+  }
+  scroller.append(grid);
+  cal.append(scroller);
+  return scroller;
+}
+
+function renderMonth(cal) {
+  const grid = el('div', 'month');
+  WD.forEach(w => grid.append(el('div', 'wd', w)));
+  const [from] = viewRange();
+  const month = state.cursor.getMonth();
+  const today = ymd(todayDate());
+  for (let i = 0; i < 42; i++) {
+    const d = addDays(from, i);
+    const key = ymd(d);
+    const cell = el('div', (d.getMonth() !== month ? 'other' : '') + (key === today ? ' today' : ''));
+    const num = el('span', 'num', d.getDate());
+    num.title = 'Open day';
+    num.onclick = () => openDay(d);
+    cell.append(num);
+    const dayStart = toMin(key), dayEnd = dayStart + 1440;
+    const list = state.bookings.filter(b => toMin(b.end) > dayStart && toMin(b.start) < dayEnd)
+      .sort((a, b) => a.start.localeCompare(b.start));
+    list.slice(0, 4).forEach(b => {
+      const time = toMin(b.start) < dayStart ? `until ${hm(b.end)}` : hm(b.start);
+      const chip = el('div', 'chip' + (b.mine ? ' mine' : ''), `${time} ${b.who}`);
+      Object.assign(chip.style, colors(b));
+      chip.title = `${b.who}\n${spanText(b)}`;
+      chip.onclick = () => openBooking(b);
+      cell.append(chip);
+    });
+    if (list.length > 4) {
+      const more = el('div', 'more', `${list.length - 4} more…`);
+      more.onclick = () => openDay(d);
+      cell.append(more);
+    }
+    grid.append(cell);
+  }
+  cal.append(grid);
+}
+
+function saveView() { localStorage.setItem('drc_view', state.view); }
+
+function shift(dir) {
+  const c = state.cursor;
+  if (state.view === 'day') state.cursor = addDays(c, dir);
+  else if (state.view === 'week') state.cursor = addDays(c, 7 * dir);
+  else state.cursor = new Date(c.getFullYear(), c.getMonth() + dir, 1);
+  refresh();
+}
+
+// ---------------------------------------------------------------- Booking details
+let openedBooking = null;
+
+function openBooking(b) {
+  openedBooking = b;
+  $('d-who').textContent = b.who;
+  $('d-time').textContent = spanText(b);
+  $('d-email').textContent = 'Booked by: ' + b.email;
+  $('d-msg').textContent = '';
+  $('d-del').hidden = !b.canDelete;
+  $('d-del').disabled = false;
+  $('dlg').showModal();
+}
+
+async function deleteOpened() {
+  const b = openedBooking;
+  if (!b || !confirm(`Delete the booking "${b.who}", ${spanText(b)}?`)) return;
+  $('d-del').disabled = true;
+  try {
+    await api('delete', { id: b.id });
+    $('dlg').close();
+    showMsg(`Booking "${b.who}" deleted.`, 'ok');
+    refresh();
+  } catch (err) {
+    $('d-del').disabled = false;
+    if (err.code === 'auth' || err.code === 'denied') $('dlg').close();
+    handleError(err, $('d-msg'));
+  }
+}
+
+// ---------------------------------------------------------------- Form
+function fillSelects() {
+  for (let m = 0; m < 1440; m += 30) {
+    const t = `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+    $('f-start').append(new Option(t, t));
+  }
+  for (let h = 1; h <= MAX_HOURS; h++) $('f-hours').append(new Option(h, h));
+  $('f-hours').value = '2';
+  $('f-who').value = localStorage.getItem('drc_who') || '';
+  const n = new Date();
+  const mins = Math.ceil((n.getHours() * 60 + n.getMinutes()) / 30) * 30;
+  if (mins >= 1440) prefill(ymd(addDays(todayDate(), 1)), '00:00', true);
+  else prefill(ymd(n), `${pad(Math.floor(mins / 60))}:${pad(mins % 60)}`, true);
+}
+
+function prefill(date, time, quiet) {
+  $('f-date').value = date;
+  $('f-start').value = time;
+  updateEnd();
+  if (!quiet) {
+    $('book').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('f-who').focus({ preventScroll: true });
+  }
+}
+
+function formStart() { return `${$('f-date').value}T${$('f-start').value}`; }
+
+function updateEnd() {
+  $('f-date').min = ymd(todayDate());
+  if (!$('f-date').value) { $('f-end').textContent = ''; return; }
+  const start = formStart();
+  const end = fromMin(toMin(start) + 60 * $('f-hours').value);
+  $('f-end').textContent = `Booking: ${spanText({ start, end })}`;
+}
+
+async function submitBooking(e) {
+  e.preventDefault();
+  const who = $('f-who').value.trim();
+  if (!who) { showMsg('Enter who is booking.', 'error'); return; }
+  const start = formStart();
+  const hours = +$('f-hours').value;
+  if (toMin(start) + hours * 60 <= toMin(nowStr())) { showMsg('This time has already passed.', 'error'); return; }
+  localStorage.setItem('drc_who', who);
+  $('f-submit').disabled = true;
+  showMsg('Sending…', 'note');
+  try {
+    const data = await api('create', { start, hours, who });
+    showMsg(`Booked: "${data.booking.who}", ${spanText(data.booking)}.`, 'ok');
+    state.cursor = dateOf(start);
+    refresh();
+  } catch (err) {
+    handleError(err, $('msg'));
+  } finally {
+    $('f-submit').disabled = false;
+  }
+}
+
+function showMsg(text, cls) {
+  $('msg').textContent = text;
+  $('msg').className = cls;
+}
+
+// ---------------------------------------------------------------- Demo mode
+// Same rules as the server, but the data lives in this browser's localStorage.
+function demoApi(action, p) {
+  const me = { email: 'you@example.com', admin: false };
+  let db = JSON.parse(localStorage.getItem('drc_demo_en') || 'null');
+  if (!db) {
+    const t = ymd(todayDate()), t1 = ymd(addDays(todayDate(), 1)), t3 = ymd(addDays(todayDate(), 3));
+    db = { seq: 1, rows: [] };
+    [['team-a@example.com', 'Team Tetris VR', `${t1}T10:00`, `${t1}T14:00`],
+     ['anna@example.com', 'Anna: sound recording', `${t1}T16:00`, `${t1}T18:00`],
+     ['proj@example.com', 'Project Dark Forest', `${t3}T19:00`, `${ymd(addDays(todayDate(), 4))}T01:00`],
+     ['you@example.com', 'Me: playtest', `${t}T20:00`, `${t}T22:00`]]
+      .forEach(([email, who, start, end]) => db.rows.push({ id: 'd' + db.seq, n: ++db.seq, email, who, start, end, status: 'active' }));
+  }
+  const save = () => localStorage.setItem('drc_demo_en', JSON.stringify(db));
+  const now = nowStr();
+  const pub = b => Object.assign({}, b, { mine: b.email === me.email, canDelete: me.admin || (b.email === me.email && b.end > now) });
+  const fail = msg => Promise.reject(new ApiError('demo', msg));
+  save();
+  if (action === 'list') {
+    const f = p.from + 'T00:00', t = p.to + 'T00:00';
+    return Promise.resolve({ ok: true, me, bookings: db.rows.filter(b => b.status === 'active' && b.start < t && f < b.end).map(pub) });
+  }
+  if (action === 'create') {
+    const end = fromMin(toMin(p.start) + p.hours * 60);
+    if (end <= now) return fail('This time has already passed');
+    const clash = db.rows.find(b => b.status === 'active' && b.start < end && p.start < b.end);
+    if (clash) return fail(`This time is taken: ${clash.who}, ${spanText(clash)}`);
+    const b = { id: 'd' + db.seq, n: ++db.seq, email: me.email, who: p.who, start: p.start, end, status: 'active' };
+    db.rows.push(b);
+    save();
+    return Promise.resolve({ ok: true, me, booking: pub(b) });
+  }
+  if (action === 'delete') {
+    const b = db.rows.find(x => x.id === p.id && x.status === 'active');
+    if (!b) return fail('Booking not found or already deleted');
+    if (!pub(b).canDelete) return fail('You can delete only your own bookings');
+    b.status = 'deleted';
+    save();
+    return Promise.resolve({ ok: true, me, deleted: b.id });
+  }
+  return fail('Unknown action');
+}
+
+// ---------------------------------------------------------------- Start
+fillSelects();
+$('f-date').onchange = updateEnd;
+$('f-start').onchange = updateEnd;
+$('f-hours').onchange = updateEnd;
+$('book').onsubmit = submitBooking;
+$('prev').onclick = () => shift(-1);
+$('next').onclick = () => shift(1);
+$('today').onclick = () => { state.cursor = todayDate(); refresh(); };
+document.querySelectorAll('.views button').forEach(b => b.onclick = () => { state.view = b.dataset.view; saveView(); refresh(); });
+$('d-del').onclick = deleteOpened;
+$('signout').onclick = e => { e.preventDefault(); signOut(true); };
+
+// Refresh the calendar every minute while the tab is open.
+setInterval(() => { if (!document.hidden && !$('app').hidden && !$('dlg').open) refresh(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) refresh(); });
+
+if (DEMO) {
+  $('demo-note').hidden = false;
+  $('signout-wrap').hidden = true;
+  $('me-label').textContent = 'Demo user:';
+  setMe({ email: 'you@example.com', admin: false });
+  enterApp();
+} else {
+  const saved = localStorage.getItem('drc_token');
+  if (saved && tokenExp(saved) > Date.now() / 1000 + 60) setToken(saved);
+  loadGoogle();
+}
+</script>
+
+</body>
+</html>
