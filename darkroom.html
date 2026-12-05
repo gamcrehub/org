@@ -24,7 +24,13 @@
     .error:empty, .ok:empty { display: none; }
     .demo { background: #fff3cd; padding: 0.5rem 0.75rem; }
 
-    details { margin: 1rem 0; }
+    details { margin: 1rem 0; border: 1px solid #bbb; border-radius: 6px; padding: 0.4rem 0.75rem; }
+    details:not([open]) { width: fit-content; }
+    details summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; }
+    details summary::-webkit-details-marker { display: none; }
+    details[open] summary { margin-bottom: 0.25rem; }
+    .q { display: inline-flex; align-items: center; justify-content: center; flex: none;
+         width: 1.3rem; height: 1.3rem; border-radius: 50%; background: #222; color: #fff; font-weight: bold; font-size: 0.85rem; }
     details li { margin-bottom: 0.3rem; }
     details h3 { font-size: 1rem; margin: 1rem 0 0.25rem; }
 
@@ -95,7 +101,7 @@
   <p>Dark Room schedule: see when the room is free and book your time.</p>
 
   <details>
-    <summary>How to use / Как пользоваться</summary>
+    <summary><span class="q" aria-hidden="true">?</span>How to use / Как пользоваться</summary>
     <h3>English</h3>
     <ol>
       <li>Sign in with Google. Only Hub members have access. If your address is not on the list,
