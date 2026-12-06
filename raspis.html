@@ -140,6 +140,60 @@
       .filters.open .fgrid { display: grid; }
     }
 
+    /* Statistics */
+    .sumrow { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .sumrow .summary { flex: 1; min-width: 12rem; }
+    .statbtn[aria-pressed=true] { border-color: #1e3a8a; color: #1e3a8a; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 0.5rem; margin: 0.5rem 0 0.75rem; }
+    .kpi { background: var(--soft); border-radius: 6px; padding: 0.45rem 0.7rem; }
+    .kpi b { display: block; font-size: 1.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .kpi span { font-size: 0.8rem; color: var(--muted); }
+    .mrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin-bottom: 0.75rem; font-size: 0.85rem; }
+    .mrow .note { margin: 0; }
+    .mseg { display: inline-flex; border: 1px solid #999; border-radius: 6px; overflow: hidden; }
+    .mseg button { border: 0; border-left: 1px solid #ccc; background: #fff; padding: 0.25rem 0.7rem; font-size: 0.85rem; }
+    .mseg button:first-child { border-left: 0; }
+    .mseg button[aria-pressed=true] { background: #1e3a8a; color: #fff; }
+    .sgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1.25rem 2rem; }
+    .sc h3 { font-size: 0.95rem; margin: 0 0 0.35rem; }
+    .sc h3 small { color: var(--muted); font-weight: normal; font-size: 0.8rem; }
+    .sc.wide { grid-column: 1 / -1; }
+    .sc .linkbtn { margin: 0.3rem 0 0 0.3rem; }
+    .br { display: grid; grid-template-columns: minmax(5.5rem, 40%) 1fr; align-items: center; gap: 0.5rem; width: 100%;
+          border: 0; background: none; padding: 0.2rem 0.3rem; text-align: left; border-radius: 4px; font: inherit; color: inherit; cursor: pointer; }
+    .br:hover { background: #f1f4f9; }
+    .br.on { background: #e3ebf7; }
+    .br.on .bn { font-weight: 600; color: #1e3a8a; }
+    .bn { font-size: 0.85rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bn small { display: block; color: var(--muted); font-size: 0.72rem; font-weight: normal; overflow: hidden; text-overflow: ellipsis; }
+    .bt { display: flex; align-items: center; gap: 0.35rem; min-width: 0; }
+    .bw { flex: 1; min-width: 0; }
+    .bw i { display: block; height: 14px; background: #5b7fc7; border-radius: 0 4px 4px 0; }
+    .br.on .bw i, .br:hover .bw i { background: #1e3a8a; }
+    .bt b { min-width: 2ch; font-size: 0.8rem; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+    .cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; height: 9rem; }
+    .cl { display: flex; flex-direction: column; height: 100%; min-width: 0; border: 0; background: none; padding: 0; font: inherit; color: inherit; }
+    button.cl { cursor: pointer; border-radius: 4px; }
+    button.cl:hover { background: #f1f4f9; }
+    .cv { height: 1rem; font-size: 0.7rem; text-align: center; font-variant-numeric: tabular-nums; }
+    .cb { flex: 1; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid #bbb; }
+    .cb i { display: block; width: 100%; max-width: 24px; background: #5b7fc7; border-radius: 4px 4px 0 0; }
+    .cl.top .cb i, button.cl:hover .cb i { background: #1e3a8a; }
+    .cx { padding-top: 0.15rem; font-size: 0.68rem; line-height: 1.15; text-align: center; color: var(--muted); white-space: nowrap; overflow: hidden; }
+    .cx small { display: block; font-size: 0.62rem; }
+    .cl.today .cx { color: #c62828; font-weight: 600; }
+    .cl.none .cx { opacity: 0.45; }
+    @media (max-width: 700px) {
+      .sgrid { grid-template-columns: 1fr; }
+      .cols { height: 7.5rem; gap: 1px; }
+      .cl.minor .cx { visibility: hidden; }
+      .cols .cx { overflow: visible; }
+      .kpis { grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
+      .kpi { padding: 0.35rem 0.5rem; }
+      .kpi b { font-size: 1.2rem; }
+      .kpi span { font-size: 0.72rem; }
+    }
+
     /* Toolbar */
     .toolbar { position: sticky; top: 0; z-index: 10; background: #fff; display: flex; flex-wrap: wrap;
                align-items: center; gap: 0.5rem 0.75rem; padding: 0.5rem 0; margin-top: 0.5rem; border-bottom: 1px solid var(--line); }
@@ -290,7 +344,7 @@
 
   <a href="index.html">&larr; Game Creation Hub</a>
 
-  <h1>Raspis <span class="ver" title="Версия страницы">v0.2</span></h1>
+  <h1>Raspis <span class="ver" title="Версия страницы">v0.3</span></h1>
 
   <p>Недельное расписание в удобном виде: поиск и фильтры по корпусу, аудитории, преподавателю, курсу и программе; день, неделя, месяц и свободные аудитории.</p>
 
@@ -313,6 +367,8 @@
       <li><b>Фильтры:</b> корпус и этаж, аудитория, преподаватель, курс, программа, форма, формат.
         «☆ Запомнить этот фильтр» сохраняет фильтр кнопкой.</li>
       <li><b>Вид:</b> «День», «Неделя», «Месяц», «Аудитории» (свободные — зелёные). Стрелки и клавиши ← → листают даты.</li>
+      <li><b>Статистика:</b> кнопка «📊 Статистика» — занятия, пары и часы по преподавателям, аудиториям, корпусам,
+        курсам, программам за день, неделю или месяц. Нажмите на строку — она станет фильтром.</li>
       <li><b>Занятие:</b> нажмите на него — расшифровка кода, аудитория, Zoom.</li>
       <li><b>Выгрузка:</b> меню «⋯» — в календарь (.ics) или в таблицу (.csv).</li>
     </ol>
@@ -338,6 +394,8 @@
         "☆ Запомнить этот фильтр" saves a filter as a button.</li>
       <li><b>Views:</b> "День" (day), "Неделя" (week), "Месяц" (month), "Аудитории" (rooms; free rooms are green).
         The arrows and the ← → keys move through dates.</li>
+      <li><b>Statistics:</b> the "📊 Статистика" button — lessons, pairs and hours per teacher, room, building,
+        course and program for the day, week or month. Click a row to filter by it.</li>
       <li><b>Lesson:</b> click it to see the decoded code, the room and Zoom.</li>
       <li><b>Export:</b> the "⋯" menu — to a calendar (.ics) or a table (.csv).</li>
     </ol>
@@ -429,7 +487,10 @@
       </div>
     </div>
 
-    <p class="summary" id="summary"></p>
+    <div class="sumrow">
+      <p class="summary" id="summary"></p>
+      <button type="button" class="btn statbtn" id="statbtn" aria-pressed="false"></button>
+    </div>
     <div id="view"></div>
   </div>
 
@@ -891,7 +952,7 @@ let DATA = null;    // all files merged into one schedule
 let BY_DATE = new Map();
 const BY_ID = new Map();
 const DEMO = new URLSearchParams(location.search).has('demo');
-const st = { v: 'day', d: '', q: '', b: '', r: '', t: '', c: '', p: '', f: '', o: '', col: '' };
+const st = { v: 'day', d: '', q: '', b: '', r: '', t: '', c: '', p: '', f: '', o: '', col: '', s: '', m: '' };
 const FKEYS = ['b', 'r', 't', 'c', 'p', 'f', 'o'];
 
 /**
@@ -1092,7 +1153,10 @@ function render() {
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === st.v)));
   $('jump').value = st.d;
   $('srccolors').checked = !!st.col;
-  const v = { day: renderDay, week: renderWeek, month: renderMonth, rooms: renderRooms }[st.v] || renderDay;
+  $('statbtn').innerHTML = st.s ? '📅 Расписание' : '📊 Статистика';
+  $('statbtn').setAttribute('aria-pressed', String(!!st.s));
+  $('statbtn').title = st.s ? 'Вернуться к расписанию' : 'Статистика за этот день, неделю или месяц';
+  const v = st.s ? renderStats : { day: renderDay, week: renderWeek, month: renderMonth, rooms: renderRooms }[st.v] || renderDay;
   v();
   writeHash();
 }
@@ -1114,7 +1178,7 @@ function card(l, cont) {
   const multi = l.sl[1] > l.sl[0] || l.sh;
   return `<button type="button" class="ls${cont ? ' cont' : ''}" data-id="${esc(l.id)}" style="${colorOf(l)}">
     <div class="x">${esc(l.x)}${badges(l)}</div>
-    <div class="m">${r.virtual ? 'онлайн' : 'ауд. ' + esc(r.name)} · ${esc(bShort(l))}</div>
+    ${r.virtual ? '<div class="m">онлайн</div>' : `<div class="m">ауд. ${esc(r.name)}</div><div class="m">${esc(bShort(l))}</div>`}
     ${multi ? `<div class="m">${cont ? 'с ' + l.s : timeOf(l)}${l.sh ? ' (время из заметки)' : ''}</div>` : ''}
   </button>`;
 }
@@ -1302,7 +1366,7 @@ function renderRooms() {
     for (const [r, ri] of rows) {
       const list = byRoom.get(ri) || [];
       if (!placeOnly && anyFilter() && !list.some(l => matches(l))) continue;
-      html += `<tr><th class="rn">${esc(r.name)}<small>${[r.cap && r.cap + ' мест', r.kind].filter(Boolean).map(esc).join(' · ')}</small></th>`;
+      html += `<tr><th class="rn">${esc(r.name)}${[r.kind, r.cap && r.cap + ' мест'].filter(Boolean).map(t => `<small>${esc(t)}</small>`).join('')}</th>`;
       DATA.slots.forEach((s, si) => {
         const here = list.filter(l => l.sl[0] <= si && si <= l.sl[1]);
         if (!here.length && si === now.idx) freeNow++;
@@ -1314,6 +1378,202 @@ function renderRooms() {
   }
   html += '</tbody></table></div>';
   if (now.idx >= 0) html = `<p class="summary">Сейчас ${now.idx + 1} пара: свободно ${plural(freeNow, 'аудитория', 'аудитории', 'аудиторий')} из показанных.</p>` + html;
+  $('view').innerHTML = html;
+}
+
+// ================================================================ Statistics
+
+const mins = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+const METRICS = {
+  '': { name: 'Занятия', f: () => 1 },
+  p: { name: 'Пары', f: l => l.sl[1] - l.sl[0] + 1 },
+  h: { name: 'Часы', f: l => Math.max(0, mins(l.e) - mins(l.s)) / 60 },
+};
+const STAT_OPEN = new Set();   // sections expanded past the top rows
+const STAT_TOP = 8;
+
+/** The period the statistics cover: the day, the week or the month of the current date. */
+function statRange() {
+  const v = st.v === 'week' || st.v === 'month' ? st.v : 'day';
+  let from, to, label, what;
+  if (v === 'week') {
+    from = D.monday(st.d); to = D.add(from, 6);
+    const a = D.parse(from), b = D.parse(to);
+    label = a.getUTCMonth() === b.getUTCMonth()
+      ? `${a.getUTCDate()}–${b.getUTCDate()} ${MON_G[b.getUTCMonth()]} ${to.slice(0, 4)}`
+      : `${D.long(from)} – ${D.long(to)} ${to.slice(0, 4)}`;
+    what = 'за неделю';
+  } else if (v === 'month') {
+    from = st.d.slice(0, 8) + '01'; to = D.add(D.addMonths(from, 1), -1);
+    const fd = D.parse(from);
+    label = MON[fd.getUTCMonth()] + ' ' + fd.getUTCFullYear();
+    what = 'за месяц';
+  } else {
+    from = to = st.d;
+    const wd = WDL[D.dow(st.d)];
+    label = wd[0].toUpperCase() + wd.slice(1) + ', ' + D.long(st.d) + ' ' + st.d.slice(0, 4);
+    what = 'за день';
+  }
+  const days = [];
+  for (let d = from; d <= to; d = D.add(d, 1)) days.push(d);
+  return { v, from, to, label: 'Статистика · ' + label, what, days };
+}
+
+function renderStats() {
+  const R = statRange();
+  $('label').textContent = R.label;
+  const all = R.days.flatMap(d => BY_DATE.get(d) || []);
+  const list = all.filter(l => matches(l));
+  setSummary(list.length, all.length, R.what);
+  const note = noDataNote(R.from, R.to);
+  if (note) { $('view').innerHTML = note; return; }
+
+  const M = METRICS[st.m] || METRICS[''];
+  const fmt = n => st.m === 'h' ? (Math.round(n * 10) / 10).toLocaleString('ru-RU') : String(Math.round(n));
+  const multi = R.days.length > 1;
+  const workDays = R.days.filter(d => (BY_DATE.get(d) || []).length).length || 1;
+  const today = vilnius().date;
+  const sumOf = (arr, f) => arr.reduce((a, l) => a + f(l), 0);
+  const word = (n, a, b, c) => plural(n, a, b, c).replace(/^\S+ /, '');
+
+  // Headline figures for the filtered lessons.
+  const pairs = sumOf(list, METRICS.p.f);
+  const hours = Math.round(sumOf(list, METRICS.h.f) * 10) / 10;
+  const nT = new Set(list.flatMap(l => l.t)).size;
+  const nR = new Set(list.filter(l => !DATA.rooms[l.r].virtual).map(l => l.r)).size;
+  const nD = new Set(list.map(l => l.d)).size;
+  const tiles = [
+    [list.length, word(list.length, 'занятие', 'занятия', 'занятий')],
+    [pairs, word(pairs, 'пара', 'пары', 'пар')],
+    [hours.toLocaleString('ru-RU'), 'часов'],
+    [nT, word(nT, 'преподаватель', 'преподавателя', 'преподавателей')],
+    [nR, word(nR, 'аудитория', 'аудитории', 'аудиторий')],
+  ];
+  if (multi) tiles.push([nD, word(nD, 'день', 'дня', 'дней') + ' с занятиями']);
+  let html = '<div class="kpis">' + tiles.map(([n, t]) => `<div class="kpi"><b>${n}</b><span>${t}</span></div>`).join('') + '</div>';
+  html += '<div class="mrow"><span>Считать:</span><div class="mseg" role="group" aria-label="Что считать">' +
+    Object.entries(METRICS).map(([k, m]) => `<button type="button" data-metric="${k}" aria-pressed="${(st.m || '') === k}">${m.name}</button>`).join('') +
+    '</div><span class="note">Нажмите на строку, чтобы отфильтровать по ней.</span></div>';
+
+  // A dimension: totals per value over the lessons that pass all the other filters,
+  // so the chosen value stays among the others. Joint lessons count for each teacher, course and program.
+  const group = (key, keysOf) => {
+    const tot = new Map(), byDay = new Map();
+    for (const l of all) {
+      if (!matches(l, key)) continue;
+      const v = M.f(l);
+      for (const k of keysOf(l)) {
+        tot.set(k, (tot.get(k) || 0) + v);
+        const dk = k + '\n' + l.d;
+        byDay.set(dk, (byDay.get(dk) || 0) + v);
+      }
+    }
+    const maxDay = new Map(), nDays = new Map();
+    for (const [dk, v] of byDay) {
+      const k = dk.slice(0, dk.indexOf('\n'));
+      maxDay.set(k, Math.max(maxDay.get(k) || 0, v));
+      nDays.set(k, (nDays.get(k) || 0) + 1);
+    }
+    return { tot, maxDay, nDays };
+  };
+
+  const bars = (title, key, rows, ranked = true) => {
+    if (!rows.length) return '';
+    if (ranked) rows.sort((a, b) => b.v - a.v || String(a.label).localeCompare(String(b.label), 'ru'));
+    const max = Math.max(...rows.map(r => r.v)) || 1;
+    const open = STAT_OPEN.has(key);
+    const shown = open ? rows : rows.slice(0, STAT_TOP);
+    let h = `<section class="sc"><h3>${title} <small>${rows.length}</small></h3><div class="bars">`;
+    h += shown.map(r => {
+      const on = key === 'b' ? st.b.split('|')[0] === r.k : st[key] === r.k;
+      const w = r.v > 0 ? Math.max(1, r.v / max * 100) : 0;
+      return `<button type="button" class="br${on ? ' on' : ''}" data-sf="${key}" data-sv="${esc(r.k)}" aria-pressed="${on}" title="${esc(r.title || r.label)}: ${fmt(r.v)}${r.sub ? ' · ' + esc(r.sub) : ''}">` +
+        `<span class="bn">${esc(r.label)}${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span>` +
+        `<span class="bt"><span class="bw"><i style="width:${w}%"></i></span><b>${fmt(r.v)}</b></span></button>`;
+    }).join('');
+    h += '</div>';
+    if (rows.length > STAT_TOP) h += `<button type="button" class="linkbtn" data-smore="${key}">${open ? 'Свернуть' : 'Показать все (' + rows.length + ')'}</button>`;
+    return h + '</section>';
+  };
+
+  const cols = (title, items, hint) => {
+    const max = Math.max(...items.map(i => i.v)) || 1;
+    const showVal = items.length <= 12;
+    let h = `<section class="sc wide"><h3>${title}${hint ? ` <small>${esc(hint)}</small>` : ''}</h3><div class="cols" style="--n:${items.length}">`;
+    h += items.map(it => {
+      const tag = it.day ? 'button' : 'div';
+      const attr = it.day ? ` type="button" data-sday="${it.day}"` : '';
+      const cls = 'cl' + (it.day && it.day === today ? ' today' : '') + (it.none ? ' none' : '') + (it.v === max && it.v > 0 ? ' top' : '') + (it.minor ? ' minor' : '');
+      return `<${tag}${attr} class="${cls}" title="${esc(it.title)}: ${it.none ? 'нет данных' : fmt(it.v)}">` +
+        `<span class="cv">${showVal && it.v ? fmt(it.v) : ''}</span>` +
+        `<span class="cb"><i style="height:${it.v ? Math.max(2, it.v / max * 100) : 0}%"></i></span>` +
+        `<span class="cx">${esc(it.label)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span></${tag}>`;
+    }).join('');
+    return h + '</div></section>';
+  };
+
+  let sec = '';
+  if (multi) {
+    const per = R.days.map(d => sumOf((BY_DATE.get(d) || []).filter(l => matches(l)), M.f));
+    const best = Math.max(...per);
+    const bestDay = R.days[per.indexOf(best)];
+    sec += cols('По дням', R.days.map((d, i) => ({
+      day: d, v: per[i], none: !DATA.covered.has(d),
+      minor: R.v === 'month' && +d.slice(8) !== 1 && +d.slice(8) % 5 !== 0 && d !== today,
+      label: R.v === 'week' ? WD[D.dow(d)] : String(+d.slice(8)),
+      sub: R.v === 'week' ? String(+d.slice(8)) : '',
+      title: WD[D.dow(d)] + ', ' + D.long(d),
+    })), best ? `больше всего — ${WD[D.dow(bestDay)]}, ${D.long(bestDay)}: ${fmt(best)}` : '');
+  }
+  const perSlot = DATA.slots.map((x, si) => list.filter(l => l.sl[0] <= si && si <= l.sl[1]).length);
+  sec += cols('По парам', DATA.slots.map((x, si) => ({ v: perSlot[si], label: (si + 1) + ' пара', sub: x.s, title: (si + 1) + ' пара, ' + x.s + '–' + x.e })),
+    'сколько занятий идёт в каждую пару');
+
+  const daySub = (g, k) => multi ? `макс. ${fmt(g.maxDay.get(k) || 0)} в день · ${plural(g.nDays.get(k) || 0, 'день', 'дня', 'дней')}` : '';
+
+  const gt = group('t', l => l.t);
+  sec += bars('Преподаватели', 't', [...gt.tot].map(([k, v]) => ({ k, v, label: k, sub: daySub(gt, k) })));
+
+  const gr = group('r', l => [l.r]);
+  const busy = new Map();
+  for (const l of all) for (let si = l.sl[0]; si <= l.sl[1]; si++) {
+    if (!busy.has(l.r)) busy.set(l.r, new Set());
+    busy.get(l.r).add(l.d + ':' + si);
+  }
+  const bShortOf = id => (DATA.buildings.find(b => b.id === id) || {}).short || '';
+  sec += bars('Аудитории', 'r', [...gr.tot].map(([ri, v]) => {
+    const r = DATA.rooms[ri];
+    const load = Math.round((busy.get(ri) || new Set()).size / (workDays * DATA.slots.length) * 100);
+    return { k: r.id, v, label: r.name, title: r.name + ' · ' + bShortOf(r.b),
+      sub: [bShortOf(r.b) + (r.fl ? ', ' + r.fl + ' эт.' : ''), 'занята ' + load + '% пар'].join(' · ') };
+  }));
+
+  const gb = group('b', l => [DATA.rooms[l.r].b]);
+  sec += bars('Корпуса', 'b', [...gb.tot].map(([id, v]) => {
+    const b = DATA.buildings.find(x => x.id === id) || { short: id, name: id };
+    return { k: id, v, label: b.short, title: b.name };
+  }));
+
+  const gc = group('c', l => l.c);
+  sec += bars('Курсы', 'c', [...gc.tot].sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => ({ k, v, label: k + ' курс' })), false);
+
+  const gp = group('p', l => l.f.includes('MA') && !l.p.length ? ['MA'] : l.p);
+  sec += bars('Программы', 'p', [...gp.tot].map(([k, v]) => ({ k, v, label: k === 'MA' ? 'MA (магистратура)' : 'Программа ' + k })));
+
+  const gf = group('f', l => l.k === 'event' ? ['ev'] : l.f);
+  sec += bars('Форма обучения', 'f', Object.keys(FORMS).filter(k => gf.tot.has(k)).map(k => ({ k, v: gf.tot.get(k), label: FORMS[k] })), false);
+
+  const go = group('o', l => [l.o]);
+  sec += bars('Формат', 'o', Object.keys(FORMATS).filter(k => go.tot.has(k)).map(k => ({ k, v: go.tot.get(k), label: FORMATS[k] })), false);
+
+  if (R.v === 'month') {
+    const wd = [0, 0, 0, 0, 0, 0, 0];
+    for (const l of list) wd[D.dow(l.d)] += M.f(l);
+    sec += cols('По дням недели', WD.map((w, i) => ({ v: wd[i], label: w, title: WDL[i] })), 'сумма за месяц');
+  }
+
+  html += '<div class="sgrid">' + sec + '</div>';
+  html += '<p class="note">Совместное занятие считается у каждого преподавателя, курса и программы. «Занята … % пар» — доля пар, когда в аудитории идёт любое занятие, без учёта фильтров.</p>';
   $('view').innerHTML = html;
 }
 
@@ -1729,6 +1989,21 @@ document.addEventListener('click', e => {
   if (!$('app').contains(t)) return;
   const id = t.closest('[data-id]');
   if (id) { openDetail(id.dataset.id); return; }
+  if (t.closest('#statbtn')) { st.s = st.s ? '' : '1'; if (st.s && st.v === 'rooms') st.v = 'day'; render(); return; }
+  const sf = t.closest('[data-sf]');
+  if (sf) {
+    const k = sf.dataset.sf, val = sf.dataset.sv;
+    st[k] = (k === 'b' ? st.b.split('|')[0] === val : st[k] === val) ? '' : val;
+    if (k === 'b' && st.r && st.b) { const r = DATA.rooms.find(x => x.id === st.r); if (r && !placeOk(r, st.b)) st.r = ''; }
+    render();
+    return;
+  }
+  const more = t.closest('[data-smore]');
+  if (more) { const k = more.dataset.smore; STAT_OPEN.has(k) ? STAT_OPEN.delete(k) : STAT_OPEN.add(k); render(); return; }
+  const met = t.closest('[data-metric]');
+  if (met) { st.m = met.dataset.metric; render(); return; }
+  const sday = t.closest('[data-sday]');
+  if (sday) { st.d = sday.dataset.sday; st.v = 'day'; render(); return; }
   const day = t.closest('[data-day]');
   if (day) { st.d = day.dataset.day; st.v = 'day'; render(); return; }
   const go = t.closest('[data-goto]');
@@ -1742,7 +2017,7 @@ document.addEventListener('click', e => {
     return;
   }
   const view = t.closest('[data-view]');
-  if (view) { st.v = view.dataset.view; render(); }
+  if (view) { st.v = view.dataset.view; if (st.v === 'rooms') st.s = ''; render(); }
 });
 
 const SEL = { 'f-b': 'b', 'f-r': 'r', 'f-t': 't', 'f-c': 'c', 'f-p': 'p', 'f-f': 'f', 'f-o': 'o' };
@@ -1907,7 +2182,7 @@ WIDE.addEventListener('change', () => { if (DATA && st.v === 'week') render(); }
 // Week headers stick under the sticky toolbar.
 new ResizeObserver(() => document.documentElement.style.setProperty('--tb', $('tb').offsetHeight + 'px')).observe($('tb'));
 // Refresh the "now" marks every minute.
-setInterval(() => { if (DATA && !$('dlg').open && (st.v === 'day' || st.v === 'rooms')) render(); }, 60000);
+setInterval(() => { if (DATA && !$('dlg').open && !st.s && (st.v === 'day' || st.v === 'rooms')) render(); }, 60000);
 
 // ================================================================ Boot
 
