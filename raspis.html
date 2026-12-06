@@ -143,6 +143,9 @@
     /* Statistics */
     .sumrow { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
     .sumrow .summary { flex: 1; min-width: 12rem; }
+    .reset { margin-left: 0.25rem; padding: 0.1rem 0.55rem; border: 1px solid #b7c8e4; border-radius: 999px;
+             background: #fff; color: #1e3a8a; font-size: 0.8rem; white-space: nowrap; cursor: pointer; }
+    .reset:hover { background: #e3ebf7; }
     .statbtn[aria-pressed=true] { border-color: #1e3a8a; color: #1e3a8a; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 0.5rem; margin: 0.5rem 0 0.75rem; }
     .kpi { background: var(--soft); border-radius: 6px; padding: 0.45rem 0.7rem; }
@@ -348,7 +351,7 @@
 
   <a href="index.html">&larr; Game Creation Hub</a>
 
-  <h1>Raspis <span class="ver" title="Версия страницы">v0.3.1</span></h1>
+  <h1>Raspis <span class="ver" title="Версия страницы">v0.3.2</span></h1>
 
   <p>Недельное расписание в удобном виде: поиск и фильтры по корпусу, аудитории, преподавателю, курсу и программе; день, неделя, месяц и свободные аудитории.</p>
 
@@ -1142,7 +1145,7 @@ function buildFilters() {
   const parts = FKEYS.filter(k => st[k]).map(k =>
     `<button type="button" class="fchip" data-clear="${k}" title="Убрать фильтр">${title[k] ? `<span>${title[k]}</span> ` : ''}${esc(label[k](st[k]))} ✕</button>`);
   if (st.q.trim()) parts.unshift(`<button type="button" class="fchip" data-clear="q"><span>поиск</span> ${esc(st.q)} ✕</button>`);
-  if (parts.length > 1) parts.push('<button type="button" class="fchip clear" data-clear="all">Сбросить всё</button>');
+  if (parts.length) parts.push('<button type="button" class="fchip clear" data-clear="all">Сбросить всё</button>');
   $('chips').innerHTML = parts.join('');
   const n = FKEYS.filter(k => st[k]).length;
   $('fcount').textContent = n ? '(' + n + ')' : '';
@@ -1209,7 +1212,9 @@ function noDataNote(from, to) {
 
 function setSummary(n, total, what) {
   const f = anyFilter();
-  $('summary').textContent = f ? `Найдено ${lessonsWord(n)} ${what} (всего ${total}).` : `${lessonsWord(total)} ${what}.`;
+  $('summary').innerHTML = f
+    ? `Найдено ${lessonsWord(n)} ${what} (всего ${total}). <button type="button" class="reset" data-clear="all">✕ Сбросить фильтры</button>`
+    : `${lessonsWord(total)} ${what}.`;
 }
 
 function slotNow(d) {
