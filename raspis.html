@@ -61,6 +61,22 @@
            padding: 0.6rem 0.75rem; background: var(--soft); border-radius: 6px; }
     .src .info { flex: 1; min-width: 14rem; font-size: 0.9rem; }
     .src .info b { font-size: 1rem; }
+    .src .meta { display: inline; }
+    .nw { white-space: nowrap; }
+    .src .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .src .rf { font-size: 1.05em; line-height: 1; margin-left: -0.1rem; }
+    @media (max-width: 700px) {
+      .src { gap: 0.5rem; }
+      .src .info { flex-basis: 100%; min-width: 0; }
+      .src .meta { display: block; margin-top: 0.1rem; }
+      .src .meta .sep { display: none; }
+      .src details.fl { margin-left: 0.25rem; }
+      .src .acts { width: 100%; flex-wrap: nowrap; }
+      .src .acts .lg { display: none; }
+      .src .acts .btn { padding: 0.4rem 0.75rem; }
+      .src .acts .gd { width: 1.25em; height: 1.25em; }
+      .src .acts .menu { margin-left: auto; }
+    }
     .btn { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.7rem; border: 1px solid #999;
            border-radius: 4px; background: #fff; color: inherit; text-decoration: none; font-size: 0.9rem; cursor: pointer; }
     .btn:hover { background: #eee; }
@@ -102,21 +118,22 @@
     .preset { display: inline-flex; align-items: stretch; border: 1px solid #999; border-radius: 999px; overflow: hidden; background: #fff; }
     .preset button { border: 0; background: none; padding: 0.2rem 0.6rem; font-size: 0.85rem; }
     .preset button + button { padding: 0.2rem 0.45rem 0.2rem 0.1rem; color: #888; }
-    .preset.on { background: #222; border-color: #222; }
+    .preset.on { background: #1e3a8a; border-color: #1e3a8a; }
     .preset.on button { color: #fff; }
+    .preset.on button + button { color: #c7d2fe; }
     .preset button:first-child:hover { text-decoration: underline; }
     .savep { border: 1px dashed #999; background: none; border-radius: 999px; padding: 0.2rem 0.6rem; font-size: 0.85rem; }
     .hintbox { background: #f6f8fb; border: 1px solid #dde4ee; border-radius: 6px; padding: 0.4rem 0.6rem; font-size: 0.85rem; margin: 0.5rem 0; }
     .fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem 0.75rem; margin-top: 0.6rem; }
     .fgrid label { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.8rem; color: var(--muted); min-width: 0; }
     .fgrid select { width: 100%; padding: 0.3rem 0.25rem; border: 1px solid #999; border-radius: 4px; background: #fff; color: var(--ink); }
-    .fgrid select.on { border-color: #222; outline: 1px solid #222; }
+    .fgrid select.on { border-color: #1e3a8a; outline: 1px solid #1e3a8a; }
     .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
     .chips:empty { display: none; }
-    .fchip { display: inline-flex; align-items: center; gap: 0.3rem; background: #222; color: #fff; border: 0;
+    .fchip { display: inline-flex; align-items: center; gap: 0.3rem; background: #e3ebf7; color: #1e3a8a; border: 1px solid #b7c8e4;
              border-radius: 999px; padding: 0.2rem 0.6rem; font-size: 0.8rem; }
-    .fchip span { opacity: 0.7; }
-    .fchip.clear { background: none; color: #222; text-decoration: underline; padding: 0.2rem 0.3rem; }
+    .fchip span { opacity: 0.75; }
+    .fchip.clear { background: none; border: 0; color: #1e3a8a; text-decoration: underline; padding: 0.2rem 0.3rem; }
     @media (max-width: 700px) {
       #ftoggle { display: inline-flex; }
       .fgrid { display: none; grid-template-columns: 1fr 1fr; }
@@ -138,7 +155,7 @@
     .seg button:first-child { border-left: 0; }
     .seg button[aria-pressed=true] { background: #222; color: #fff; }
     .seg .short { display: none; }
-    @media (max-width: 420px) { .seg .long { display: none; } .seg .short { display: inline; } }
+    @media (max-width: 700px) { .seg .long { display: none; } .seg .short { display: inline; } }
     @media (max-width: 700px) {
       .toolbar { gap: 0.4rem; }
       .label { order: -1; flex-basis: 100%; }
@@ -273,7 +290,7 @@
 
   <a href="index.html">&larr; Game Creation Hub</a>
 
-  <h1>Raspis <span class="ver" title="Версия страницы">v0.1</span></h1>
+  <h1>Raspis <span class="ver" title="Версия страницы">v0.2</span></h1>
 
   <p>Недельное расписание в удобном виде: поиск и фильтры по корпусу, аудитории, преподавателю, курсу и программе; день, неделя, месяц и свободные аудитории.</p>
 
@@ -338,12 +355,14 @@
     Демо: выдуманные данные. <a href="raspis.html">Открыть свой файл</a>
   </p>
 
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gdi" viewBox="0 0 87.3 78"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></symbol></svg>
+
   <input type="file" id="file" multiple accept=".ods,.csv,text/csv,application/vnd.oasis.opendocument.spreadsheet" hidden>
 
   <div id="drop" class="drop" hidden>
     <p><b>Перетащите сюда файл расписания</b> (.ods или .csv)</p>
     <p><button type="button" class="btn primary" data-act="open">Выбрать файл</button>
-       <button type="button" class="btn" data-act="drive" data-drive hidden><svg class="gd" viewBox="0 0 87.3 78" aria-hidden="true"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg> Выбрать на Google Диске</button></p>
+       <button type="button" class="btn" data-act="drive" data-drive hidden><svg class="gd" aria-hidden="true"><use href="#gdi"/></svg> Выбрать на Google Диске</button></p>
     <p class="note">Файл обрабатывается только в вашем браузере. <a href="raspis.html?demo">Посмотреть демо</a></p>
   </div>
 
@@ -354,9 +373,10 @@
 
     <div class="src">
       <div class="info" id="src-info"></div>
-      <button type="button" class="btn" data-act="open">Открыть файл</button>
-      <button type="button" class="btn" data-act="drive" data-drive hidden><svg class="gd" viewBox="0 0 87.3 78" aria-hidden="true"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg> Google Диск</button>
-      <button type="button" class="btn" data-act="refresh" id="refresh" hidden title="Скачать свежие версии файлов с Google Диска">⟳ Обновить с Диска</button>
+      <div class="acts">
+      <button type="button" class="btn" data-act="open" title="Открыть файл с устройства">Открыть<span class="lg"> файл</span></button>
+      <button type="button" class="btn" data-act="drive" data-drive hidden title="Выбрать на Google Диске" aria-label="Выбрать на Google Диске"><svg class="gd" aria-hidden="true"><use href="#gdi"/></svg><span class="lg">Google Диск</span></button>
+      <button type="button" class="btn" data-act="refresh" id="refresh" hidden title="Обновить с Google Диска: скачать свежие версии файлов" aria-label="Обновить с Google Диска"><svg class="gd" aria-hidden="true"><use href="#gdi"/></svg><span class="rf" aria-hidden="true">⟳</span><span class="lg">Обновить с Диска</span></button>
       <details class="menu" id="menu">
         <summary class="btn" aria-label="Ещё">⋯</summary>
         <div class="items">
@@ -368,6 +388,7 @@
           <button type="button" data-act="forget" class="danger">Удалить данные с устройства</button>
         </div>
       </details>
+      </div>
     </div>
 
     <div class="presets" id="presets"></div>
@@ -402,8 +423,8 @@
       <div class="label"><span id="label"></span><input type="date" id="jump" aria-label="Перейти к дате"></div>
       <div class="seg" role="group" aria-label="Вид">
         <button type="button" data-view="day">День</button>
-        <button type="button" data-view="week">Неделя</button>
-        <button type="button" data-view="month">Месяц</button>
+        <button type="button" data-view="week"><span class="long">Неделя</span><span class="short">Нед.</span></button>
+        <button type="button" data-view="month"><span class="long">Месяц</span><span class="short">Мес.</span></button>
         <button type="button" data-view="rooms"><span class="long">Аудитории</span><span class="short">Ауд.</span></button>
       </div>
     </div>
@@ -1598,8 +1619,8 @@ function srcInfo() {
     const del = SOURCES.length > 1 ? ` <button type="button" class="linkbtn" data-unload="${i}" title="Убрать этот период">убрать</button>` : '';
     return `<li><b>${esc(s.title || s.file)}</b> ${D.dm(s.from)}–${D.dm(s.to)} <span class="note">${esc(s.drive ? s.drive.name : s.file)}${s.sheet ? ', лист «' + esc(s.sheet) + '»' : ''}${drive}${when}${csv}</span>${del}</li>`;
   });
-  $('src-info').innerHTML = `<b>Расписание ${periodsText()}</b> · ${lessonsWord(DATA.lessons.length)}
-    <details class="fl"><summary>${plural(SOURCES.length, 'период', 'периода', 'периодов')}</summary><ul class="files">${files.join('')}</ul></details>`;
+  $('src-info').innerHTML = `<b>Расписание <span class="nw">${periodsText()}</span></b><div class="meta"><span class="sep"> · </span>${lessonsWord(DATA.lessons.length)}
+    <details class="fl"><summary>${plural(SOURCES.length, 'период', 'периода', 'периодов')}</summary><ul class="files">${files.join('')}</ul></details></div>`;
   $('refresh').hidden = !DRIVE_ON || !SOURCES.some(s => s.drive);
 }
 
