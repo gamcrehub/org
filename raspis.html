@@ -146,7 +146,10 @@
     .reset { margin-left: 0.25rem; padding: 0.1rem 0.55rem; border: 1px solid #b7c8e4; border-radius: 999px;
              background: #fff; color: #1e3a8a; font-size: 0.8rem; white-space: nowrap; cursor: pointer; }
     .reset:hover { background: #e3ebf7; }
-    .statbtn[aria-pressed=true] { border-color: #1e3a8a; color: #1e3a8a; }
+    .statbtn[aria-pressed=true], .mybtn[aria-pressed=true] { border-color: #1e3a8a; color: #1e3a8a; }
+    .mybtn[aria-pressed=true] { background: #e3ebf7; }
+    .sbtns { display: flex; gap: 0.4rem; margin-left: auto; }
+    .mybtn .n { font-size: 0.8em; color: var(--muted); }
     .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 0.5rem; margin: 0.5rem 0 0.75rem; }
     .kpi { background: var(--soft); border-radius: 6px; padding: 0.45rem 0.7rem; }
     .kpi b { display: block; font-size: 1.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
@@ -233,6 +236,26 @@
     .ls .x { font-weight: 600; overflow-wrap: anywhere; }
     .ls .m { color: #555; font-size: 0.76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ls.cont { border-left-style: dashed; opacity: 0.75; }
+    /* My lessons and cancelled ones */
+    .lw { position: relative; min-width: 0; }
+    .lw .ls { padding-right: 1.7rem; }
+    .star { position: absolute; top: 0; right: 0; border: 0; background: none; padding: 0.25rem 0.4rem;
+            font-size: 1.05rem; line-height: 1; color: #8a8a8a; border-radius: 0 5px 0 5px; }
+    .star:hover { background: rgba(0, 0, 0, 0.06); color: #444; }
+    .star[aria-pressed=true] { color: #a15c00; }
+    .ls.canc { background: #f3f3f3; border-left-color: #c62828; }
+    .ls.canc .x, .ls.canc .m { color: #8a8a8a; }
+    .ls.canc .x { text-decoration: line-through; }
+    .bd.canc { background: #c62828; color: #fff; }
+    .mk { color: #a15c00; margin-right: 0.2rem; font-weight: 700; }
+    .mk.canc { color: #c62828; }
+    .chip.canc, .lrow.canc { border-left-color: #c62828; background: #f3f3f3; color: #8a8a8a; }
+    .chip.canc .cd, .lrow.canc .cd { text-decoration: line-through; }
+    .lacts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.5rem 0; }
+    .lacts .btn { text-decoration: none; }
+    .mark.on { border-color: #a15c00; color: #7a4500; background: #fff6e8; }
+    .mark.offb { border-color: #c62828; color: #c62828; background: #fdecee; }
+    .lnote { font-size: 0.82rem; margin: 0 0 0.5rem; }
     .bd { display: inline-block; font-size: 0.68rem; font-weight: 600; padding: 0 0.3rem; border-radius: 3px;
           vertical-align: 1px; margin-left: 0.2rem; white-space: nowrap; }
     .bd.online { background: #1565c0; color: #fff; }
@@ -351,7 +374,7 @@
 
   <a href="index.html">&larr; Game Creation Hub</a>
 
-  <h1>Raspis <span class="ver" title="Версия страницы">v0.3.2</span></h1>
+  <h1>Raspis <span class="ver" title="Версия страницы">v0.4</span></h1>
 
   <p>Недельное расписание в удобном виде: поиск и фильтры по корпусу, аудитории, преподавателю, курсу и программе; день, неделя, месяц и свободные аудитории.</p>
 
@@ -377,7 +400,12 @@
       <li><b>Статистика:</b> кнопка «📊 Статистика» — занятия, пары и часы по преподавателям, аудиториям, корпусам,
         курсам, программам за день, неделю или месяц. Нажмите на строку — она станет фильтром.</li>
       <li><b>Занятие:</b> нажмите на него — расшифровка кода, аудитория, Zoom.</li>
-      <li><b>Выгрузка:</b> меню «⋯» — в календарь (.ics) или в таблицу (.csv).</li>
+      <li><b>Мои занятия:</b> звёздочка ☆ на карточке (вид «День») или в окне занятия. Отмечается всё занятие с этим кодом
+        в этот день недели и в это время — и в следующих недельных файлах тоже. Кнопка «★ Мои» показывает только их.</li>
+      <li><b>Отменено:</b> в окне занятия «✕ Отменено» — карточка остаётся, но зачёркнута. Отметки хранятся только на этом устройстве.</li>
+      <li><b>Google Календарь:</b> в окне занятия «📅 В Google Календарь» открывает календарь с заполненным событием — нажмите «Сохранить».
+        Все мои занятия сразу — «📅 Мои в календарь» (файл .ics; импорт в Google Календаре: Настройки → Импорт и экспорт).</li>
+      <li><b>Выгрузка:</b> меню «⋯» — в календарь (.ics) или в таблицу (.csv). Отменённые занятия в календарь не попадают.</li>
     </ol>
     <h4>Как читать</h4>
     <ul>
@@ -404,7 +432,12 @@
       <li><b>Statistics:</b> the "📊 Статистика" button — lessons, pairs and hours per teacher, room, building,
         course and program for the day, week or month. Click a row to filter by it.</li>
       <li><b>Lesson:</b> click it to see the decoded code, the room and Zoom.</li>
-      <li><b>Export:</b> the "⋯" menu — to a calendar (.ics) or a table (.csv).</li>
+      <li><b>My lessons:</b> the ☆ star on a card (Day view) or in the lesson window. It marks the lesson with this code
+        on this weekday at this time, in the next weekly files too. The "★ Мои" button shows only them.</li>
+      <li><b>Cancelled:</b> "✕ Отменено" in the lesson window — the card stays, crossed out. Marks stay on this device only.</li>
+      <li><b>Google Calendar:</b> "📅 В Google Календарь" in the lesson window opens the calendar with the event filled in — press "Save".
+        All my lessons at once: "📅 Мои в календарь" (an .ics file; in Google Calendar: Settings → Import &amp; export).</li>
+      <li><b>Export:</b> the "⋯" menu — to a calendar (.ics) or a table (.csv). Cancelled lessons are left out.</li>
     </ol>
     <h4>How to read</h4>
     <ul>
@@ -445,6 +478,7 @@
       <details class="menu" id="menu">
         <summary class="btn" aria-label="Ещё">⋯</summary>
         <div class="items">
+          <button type="button" data-act="ics-mine">★ Мои занятия в календарь (.ics)</button>
           <button type="button" data-act="ics">📅 В календарь (.ics) — выбранные занятия</button>
           <button type="button" data-act="csv">📄 Таблица (.csv) — выбранные занятия</button>
           <hr>
@@ -496,7 +530,10 @@
 
     <div class="sumrow">
       <p class="summary" id="summary"></p>
-      <button type="button" class="btn statbtn" id="statbtn" aria-pressed="false"></button>
+      <span class="sbtns">
+        <button type="button" class="btn mybtn" id="mybtn" aria-pressed="false"></button>
+        <button type="button" class="btn statbtn" id="statbtn" aria-pressed="false"></button>
+      </span>
     </div>
     <div id="view"></div>
   </div>
@@ -512,7 +549,9 @@ const TZ = 'Europe/Vilnius';
 const STORE_DATA = 'raspis.sources.v1';
 const STORE_PRESETS = 'raspis.presets.v1';
 const STORE_UI = 'raspis.ui.v1';
+const STORE_MARKS = 'raspis.marks.v1';
 const WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+const WDP = ['понедельникам', 'вторникам', 'средам', 'четвергам', 'пятницам', 'субботам', 'воскресеньям'];
 const WDL = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'];
 const MON = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const MON_G = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -959,8 +998,28 @@ let DATA = null;    // all files merged into one schedule
 let BY_DATE = new Map();
 const BY_ID = new Map();
 const DEMO = new URLSearchParams(location.search).has('demo');
-const st = { v: 'day', d: '', q: '', b: '', r: '', t: '', c: '', p: '', f: '', o: '', col: '', s: '', m: '' };
-const FKEYS = ['b', 'r', 't', 'c', 'p', 'f', 'o'];
+const st = { v: 'day', d: '', q: '', b: '', r: '', t: '', c: '', p: '', f: '', o: '', col: '', s: '', m: '', my: '' };
+const FKEYS = ['b', 'r', 't', 'c', 'p', 'f', 'o', 'my'];
+
+/**
+ * The user's own marks, kept only in this browser. "Mine" marks a weekly series: the same code,
+ * weekday and start time, so a new weekly file comes in already marked. "Cancelled" marks one date.
+ */
+const MARKS = loadMarks();
+function loadMarks() {
+  try {
+    const m = JSON.parse(localStorage.getItem(STORE_MARKS) || '{}');
+    return { mine: new Set(m.mine || []), off: new Set(m.off || []) };
+  } catch (e) { return { mine: new Set(), off: new Set() }; }
+}
+function saveMarks() {
+  try { localStorage.setItem(STORE_MARKS, JSON.stringify({ mine: [...MARKS.mine], off: [...MARKS.off] })); } catch (e) { /* private mode */ }
+}
+const codeKey = l => l.x.replace(/\s+/g, ' ').trim().toLowerCase();
+const isMine = l => MARKS.mine.has(l._mk);
+const isOff = l => MARKS.off.has(l._ok);
+function toggleMark(set, key) { set.has(key) ? set.delete(key) : set.add(key); saveMarks(); }
+const myCount = () => DATA.lessons.filter(isMine).length;
 
 /**
  * Merges the files into one schedule. Every file covers a set of dates; for each date the file
@@ -1013,6 +1072,8 @@ function setSources(sources) {
   const bName = Object.fromEntries(DATA.buildings.map(b => [b.id, b.name]));
   for (const l of DATA.lessons) {
     const room = DATA.rooms[l.r];
+    l._mk = D.dow(l.d) + '|' + l.s + '|' + codeKey(l);
+    l._ok = l.d + '|' + l.s + '|' + codeKey(l);
     l._s = norm([l.x, l.t.join(' '), l.a, room.name, bName[room.b], l.n, l.z && l.z.acc].join(' '));
     if (!BY_DATE.has(l.d)) BY_DATE.set(l.d, []);
     BY_DATE.get(l.d).push(l);
@@ -1055,6 +1116,7 @@ function matches(l, ex) {
   if (F.p && ex !== 'p' && !(F.p === 'MA' ? l.f.includes('MA') : l.p.includes(F.p))) return false;
   if (F.f && ex !== 'f' && !(F.f === 'ev' ? l.k === 'event' : l.f.includes(F.f))) return false;
   if (F.o && ex !== 'o' && l.o !== F.o) return false;
+  if (F.my && ex !== 'my' && !isMine(l)) return false;
   if (F.q && ex !== 'q') {
     for (const w of norm(F.q).split(' ')) if (w && !l._s.includes(w)) return false;
   }
@@ -1139,15 +1201,15 @@ function buildFilters() {
   const label = {
     b: v => { const [id, fl] = v.split('|'); return ((DATA.buildings.find(b => b.id === id) || {}).short || id) + (fl ? ', ' + fl + ' эт.' : ''); },
     r: v => { const r = DATA.rooms.find(x => x.id === v); return r ? r.name : v; },
-    t: v => v, c: v => v + ' курс', p: v => 'программа ' + v, f: v => FORMS[v] || v, o: v => FORMATS[v] || v,
+    t: v => v, c: v => v + ' курс', p: v => 'программа ' + v, f: v => FORMS[v] || v, o: v => FORMATS[v] || v, my: () => '★ только мои',
   };
-  const title = { b: 'корпус', r: 'ауд.', t: 'преп.', c: '', p: '', f: '', o: '' };
+  const title = { b: 'корпус', r: 'ауд.', t: 'преп.', c: '', p: '', f: '', o: '', my: '' };
   const parts = FKEYS.filter(k => st[k]).map(k =>
     `<button type="button" class="fchip" data-clear="${k}" title="Убрать фильтр">${title[k] ? `<span>${title[k]}</span> ` : ''}${esc(label[k](st[k]))} ✕</button>`);
   if (st.q.trim()) parts.unshift(`<button type="button" class="fchip" data-clear="q"><span>поиск</span> ${esc(st.q)} ✕</button>`);
   if (parts.length) parts.push('<button type="button" class="fchip clear" data-clear="all">Сбросить всё</button>');
   $('chips').innerHTML = parts.join('');
-  const n = FKEYS.filter(k => st[k]).length;
+  const n = FKEYS.filter(k => st[k] && k !== 'my').length;
   $('fcount').textContent = n ? '(' + n + ')' : '';
 }
 
@@ -1164,7 +1226,12 @@ function render() {
   $('statbtn').setAttribute('aria-pressed', String(!!st.s));
   $('statbtn').title = st.s ? 'Вернуться к расписанию' : 'Статистика за этот день, неделю или месяц';
   const v = st.s ? renderStats : { day: renderDay, week: renderWeek, month: renderMonth, rooms: renderRooms }[st.v] || renderDay;
+  const mc = myCount();
+  $('mybtn').innerHTML = '★ Мои' + (mc ? ` <span class="n">${mc}</span>` : '');
+  $('mybtn').setAttribute('aria-pressed', String(!!st.my));
+  $('mybtn').title = st.my ? 'Показать все занятия' : mc ? `Только мои занятия: ${lessonsWord(mc)} в загруженном расписании` : 'Только мои занятия. Отметьте их звёздочкой ☆';
   v();
+  if (st.my && !MARKS.mine.size) $('view').insertAdjacentHTML('afterbegin', '<p class="hintbox">Своих занятий пока нет. Отметьте их звёздочкой ☆ на карточке (вид «День») или в окне занятия — дальше они будут отмечаться каждую неделю сами.</p>');
   writeHash();
 }
 
@@ -1183,25 +1250,30 @@ function card(l, cont) {
       <div class="x">↳ ${esc(l.x)} · ${r.virtual ? 'zoom' : esc(r.name)}</div></button>`;
   }
   const multi = l.sl[1] > l.sl[0] || l.sh;
-  return `<button type="button" class="ls${cont ? ' cont' : ''}" data-id="${esc(l.id)}" style="${colorOf(l)}">
-    <div class="x">${esc(l.x)}${badges(l)}</div>
+  const mine = isMine(l), off = isOff(l);
+  return `<div class="lw"><button type="button" class="ls${off ? ' canc' : ''}" data-id="${esc(l.id)}" style="${colorOf(l)}">
+    <div class="x">${esc(l.x)}${badges(l)}${off ? '<span class="bd canc">✕ отменено</span>' : ''}</div>
     ${r.virtual ? '<div class="m">онлайн</div>' : `<div class="m">ауд. ${esc(r.name)}</div><div class="m">${esc(bShort(l))}</div>`}
-    ${multi ? `<div class="m">${cont ? 'с ' + l.s : timeOf(l)}${l.sh ? ' (время из заметки)' : ''}</div>` : ''}
-  </button>`;
+    ${multi ? `<div class="m">${timeOf(l)}${l.sh ? ' (время из заметки)' : ''}</div>` : ''}
+  </button><button type="button" class="star" data-mine="${esc(l.id)}" aria-pressed="${mine}" aria-label="${mine ? 'Моё занятие, убрать отметку' : 'Отметить как моё'}" title="${mine ? 'Моё занятие (каждую неделю). Нажмите, чтобы убрать' : 'Отметить как моё: это занятие каждую неделю'}">${mine ? '★' : '☆'}</button></div>`;
+}
+/** A star and a cross in front of the code, for the small views. */
+function marks(l) {
+  return (isMine(l) ? '<span class="mk" title="Моё занятие">★</span>' : '') + (isOff(l) ? '<span class="mk canc" title="Отменено">✕</span>' : '');
 }
 
 function lrow(l) {
   const r = DATA.rooms[l.r];
-  return `<button type="button" class="lrow" data-id="${esc(l.id)}" style="${colorOf(l)}"><span class="t">${l.s}–${l.e}</span>
-    <span class="x">${esc(l.x)}${badges(l)}</span><span class="rm">${r.virtual ? 'онлайн' : esc(r.name)}</span></button>`;
+  return `<button type="button" class="lrow${isOff(l) ? ' canc' : ''}" data-id="${esc(l.id)}" style="${colorOf(l)}"><span class="t">${l.s}–${l.e}</span>
+    <span class="x">${marks(l)}<span class="cd">${esc(l.x)}</span>${badges(l)}</span><span class="rm">${r.virtual ? 'онлайн' : esc(r.name)}</span></button>`;
 }
 
 function chip(l, opts = {}) {
   const r = DATA.rooms[l.r];
-  const cls = 'chip' + (opts.cont ? ' cont' : '') + (opts.dim ? ' dim' : '');
+  const cls = 'chip' + (opts.cont ? ' cont' : '') + (opts.dim ? ' dim' : '') + (isOff(l) ? ' canc' : '');
   const pre = opts.time ? l.s + ' ' : '';
   const rm = opts.noRoom ? '' : ` <span class="rm">${r.virtual ? 'zoom' : esc(r.name)}</span>`;
-  return `<button type="button" class="${cls}" data-id="${esc(l.id)}" style="${opts.dim ? '' : colorOf(l)}" title="${esc(l.x + ' · ' + timeOf(l) + ' · ' + r.name)}">${pre}${esc(l.x)}${l.o !== 'room' && !opts.dim ? '<span class="zb" title="Zoom">Z</span>' : ''}${rm}</button>`;
+  return `<button type="button" class="${cls}" data-id="${esc(l.id)}" style="${opts.dim ? '' : colorOf(l)}" title="${esc(l.x + ' · ' + timeOf(l) + ' · ' + r.name + (isOff(l) ? ' · отменено' : ''))}">${pre}${marks(l)}<span class="cd">${esc(l.x)}</span>${l.o !== 'room' && !opts.dim ? '<span class="zb" title="Zoom">Z</span>' : ''}${rm}</button>`;
 }
 
 function inPeriod(from, to) { for (let d = from; d <= to; d = D.add(d, 1)) if (DATA.covered.has(d)) return true; return false; }
@@ -1212,9 +1284,10 @@ function noDataNote(from, to) {
 
 function setSummary(n, total, what) {
   const f = anyFilter();
-  $('summary').innerHTML = f
+  $('summary').innerHTML = (f
     ? `Найдено ${lessonsWord(n)} ${what} (всего ${total}). <button type="button" class="reset" data-clear="all">✕ Сбросить фильтры</button>`
-    : `${lessonsWord(total)} ${what}.`;
+    : `${lessonsWord(total)} ${what}.`) +
+    (st.my && MARKS.mine.size ? ' <button type="button" class="reset" data-act="ics-mine" title="Файл .ics со всеми моими занятиями с сегодняшнего дня">📅 Мои в календарь</button>' : '');
 }
 
 function slotNow(d) {
@@ -1639,19 +1712,40 @@ function openDetail(id) {
   q('Свободные аудитории в этот день', { v: 'rooms', b: r.virtual ? '' : r.b });
 
   const wd = WDL[D.dow(l.d)];
+  const mine = isMine(l), off = isOff(l);
+  const acts = `<div class="lacts">
+      <button type="button" class="btn mark${mine ? ' on' : ''}" data-mark="mine" aria-pressed="${mine}">${mine ? '★ Моё занятие' : '☆ Отметить как моё'}</button>
+      <button type="button" class="btn mark${off ? ' offb' : ''}" data-mark="off" aria-pressed="${off}">${off ? '↺ Занятие состоится' : '✕ Отменено'}</button>
+      ${off ? '' : `<a class="btn" href="${esc(gcalUrl(l))}" target="_blank" rel="noopener">📅 В Google Календарь</a>
+      <button type="button" class="linkbtn" data-ics1>или файлом .ics</button>`}
+    </div>
+    ${mine || off ? `<p class="note lnote">${mine ? `★ отмечено каждое «${esc(l.x)}» по ${WDP[D.dow(l.d)]} в ${l.s} — и в следующих файлах тоже.` : ''}
+      ${off ? 'Отмена видна только вам, на этом устройстве. Если занятие уже в календаре, удалите его там.' : ''}</p>` : ''}`;
   $('dt').style.cssText = colorOf(l);
   $('dt').innerHTML = `<button type="button" class="x-close" aria-label="Закрыть" data-close>×</button>
     <h3>${esc(l.x)}${badges(l)}</h3>
     <p class="when">${wd[0].toUpperCase() + wd.slice(1)}, ${D.long(l.d)} · <b>${timeOf(l)}</b> · ${slotsTxt}${l.sh ? `<br><span class="note">Время из заметки; по сетке ${gridTime}</span>` : ''}</p>
+    ${acts}
     <dl>${rows.join('')}</dl>${zoom}
     <div class="quick">${quick.join('')}</div>`;
   $('dlg').dataset.day = l.d;
-  $('dlg').showModal();
+  $('dlg').dataset.id = l.id;
+  if (!$('dlg').open) $('dlg').showModal();
 }
 
 $('dlg').addEventListener('click', e => {
   const t = e.target;
   if (t === $('dlg') || t.closest('[data-close]')) { $('dlg').close(); return; }
+  const l = BY_ID.get($('dlg').dataset.id);
+  const mk = t.closest('[data-mark]');
+  if (mk && l) {
+    toggleMark(mk.dataset.mark === 'mine' ? MARKS.mine : MARKS.off, mk.dataset.mark === 'mine' ? l._mk : l._ok);
+    render();
+    openDetail(l.id);
+    $('dt').querySelector(`[data-mark="${mk.dataset.mark}"]`).focus();
+    return;
+  }
+  if (t.closest('[data-ics1]') && l) { exportIcs([l], 'raspis-' + l.d + '-' + l.s.replace(':', '')); return; }
   const cp = t.closest('[data-copy]');
   if (cp) { navigator.clipboard.writeText(cp.dataset.copy).then(() => { cp.textContent = 'скопировано'; }); return; }
   if (t.closest('[data-reveal]')) {
@@ -1681,7 +1775,7 @@ function selectedLessons() {
   return DATA.lessons.filter(l => matches(l)).sort((a, b) => a.d.localeCompare(b.d) || a.s.localeCompare(b.s) || a.r - b.r);
 }
 function filterName() {
-  const p = FKEYS.filter(k => st[k]).map(k => st[k]);
+  const p = FKEYS.filter(k => st[k]).map(k => k === 'my' ? 'moi' : st[k]);
   if (st.q.trim()) p.push(st.q.trim());
   return ('raspis' + (p.length ? '-' + p.join('-') : '')).replace(/[^\p{L}\p{N}-]+/gu, '_').slice(0, 60);
 }
@@ -1706,10 +1800,45 @@ function exportCsv() {
   download(filterName() + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
 }
 
-function exportIcs() {
-  const list = selectedLessons();
+/** Title, place and text of a calendar event, the same for the Google link and the .ics file. */
+function evParts(l) {
+  const r = DATA.rooms[l.r];
+  const b = DATA.buildings.find(x => x.id === r.b) || {};
+  return {
+    title: l.x + (r.virtual ? ' (Zoom)' : ' · ' + r.name),
+    where: r.virtual ? 'Zoom' : 'ауд. ' + r.name + ', ' + b.name + (l.o !== 'room' ? ' + Zoom' : ''),
+    desc: [FORMATS[l.o], l.n, l.o !== 'room' && l.z && /^https?:\/\//i.test(l.z.link) ? 'Zoom: ' + l.z.link : ''].filter(Boolean).join('\n'),
+  };
+}
+const evTime = (d, t) => d.replace(/-/g, '') + 'T' + t.replace(':', '') + '00';
+
+/** Opens Google Calendar with the event filled in; the user only presses "Save". No sign-in to this page needed. */
+function gcalUrl(l) {
+  const e = evParts(l);
+  const p = new URLSearchParams({ action: 'TEMPLATE', text: e.title, dates: evTime(l.d, l.s) + '/' + evTime(l.d, l.e), ctz: TZ, location: e.where });
+  if (e.desc) p.set('details', e.desc);
+  return 'https://calendar.google.com/calendar/render?' + p;
+}
+
+/** A stable event id: the same lesson in a new file gets the same UID, so a calendar updates it instead of adding a copy. */
+function uidOf(l) {
+  let h = 0x811c9dc5;
+  for (const ch of l._ok) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  return 'raspis-' + l.d.replace(/-/g, '') + '-' + h.toString(36) + '@gamcrehub.github.io';
+}
+
+function myLessons() {
+  const today = vilnius().date;
+  return DATA.lessons.filter(l => isMine(l) && l.d >= today).sort((a, b) => a.d.localeCompare(b.d) || a.s.localeCompare(b.s));
+}
+
+/** Cancelled lessons never go to the calendar. alarm: minutes before the start, 0 for none. */
+function exportIcs(list = selectedLessons(), name = filterName(), alarm = 0) {
+  const off = list.filter(isOff).length;
+  list = list.filter(l => !isOff(l));
+  if (!list.length) { alert(off ? 'Все эти занятия отмечены как отменённые — в календарь добавлять нечего.' : 'Нет занятий для календаря.'); return; }
   if (list.length > 600 && !confirm(`В календарь попадут ${lessonsWord(list.length)}. Обычно сначала выбирают преподавателя или группу. Продолжить?`)) return;
-  const icsText = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  const icsText = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
   const fold = line => { const out = []; while (line.length > 72) { out.push(line.slice(0, 72)); line = ' ' + line.slice(72); } out.push(line); return out.join('\r\n'); };
   const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Game Creation Hub//Raspis//RU', 'CALSCALE:GREGORIAN',
@@ -1718,19 +1847,23 @@ function exportIcs() {
     'BEGIN:STANDARD', 'TZOFFSETFROM:+0300', 'TZOFFSETTO:+0200', 'TZNAME:EET', 'DTSTART:19701025T040000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD',
     'END:VTIMEZONE'];
   for (const l of list) {
-    const r = DATA.rooms[l.r];
-    const b = DATA.buildings.find(x => x.id === r.b) || {};
-    const dt = (d, t) => d.replace(/-/g, '') + 'T' + t.replace(':', '') + '00';
-    const where = r.virtual ? 'Zoom' : 'ауд. ' + r.name + ', ' + b.name + (l.o !== 'room' ? ' + Zoom' : '');
-    const desc = [FORMATS[l.o], l.n, l.o !== 'room' && l.z && l.z.link ? 'Zoom: ' + l.z.link : ''].filter(Boolean).join('\n');
-    L.push('BEGIN:VEVENT', 'UID:' + l.id + '@raspis.gamcrehub', 'DTSTAMP:' + stamp,
-      'DTSTART;TZID=Europe/Vilnius:' + dt(l.d, l.s), 'DTEND;TZID=Europe/Vilnius:' + dt(l.d, l.e),
-      fold('SUMMARY:' + icsText(l.x + (r.virtual ? ' (Zoom)' : ' · ' + r.name))), fold('LOCATION:' + icsText(where)));
-    if (desc) L.push(fold('DESCRIPTION:' + icsText(desc)));
+    const e = evParts(l);
+    L.push('BEGIN:VEVENT', 'UID:' + uidOf(l), 'DTSTAMP:' + stamp,
+      'DTSTART;TZID=Europe/Vilnius:' + evTime(l.d, l.s), 'DTEND;TZID=Europe/Vilnius:' + evTime(l.d, l.e),
+      fold('SUMMARY:' + icsText(e.title)), fold('LOCATION:' + icsText(e.where)));
+    if (e.desc) L.push(fold('DESCRIPTION:' + icsText(e.desc)));
+    if (alarm) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', fold('DESCRIPTION:' + icsText(e.title)), 'TRIGGER:-PT' + alarm + 'M', 'END:VALARM');
     L.push('END:VEVENT');
   }
   L.push('END:VCALENDAR');
-  download(filterName() + '.ics', L.join('\r\n'), 'text/calendar;charset=utf-8');
+  download(name + '.ics', L.join('\r\n'), 'text/calendar;charset=utf-8');
+}
+
+function exportMine() {
+  if (!MARKS.mine.size) { alert('Своих занятий пока нет. Отметьте их звёздочкой ☆ на карточке или в окне занятия.'); return; }
+  const list = myLessons();
+  if (!list.length) { alert('Моих занятий с сегодняшнего дня в загруженном расписании нет.'); return; }
+  exportIcs(list, 'raspis-moi-' + list[0].d, 15);
 }
 
 // ================================================================ Google Drive
@@ -1990,10 +2123,12 @@ document.addEventListener('click', e => {
     else if (a === 'drive') pickFromDrive();
     else if (a === 'refresh') refreshDrive();
     else if (a === 'ics') exportIcs();
+    else if (a === 'ics-mine') exportMine();
     else if (a === 'csv') exportCsv();
     else if (a === 'forget') {
-      if (!confirm('Удалить сохранённое расписание с этого устройства?')) return;
+      if (!confirm('Удалить сохранённое расписание и отметки (мои, отменённые) с этого устройства?')) return;
       localStorage.removeItem(STORE_DATA);
+      localStorage.removeItem(STORE_MARKS);
       localStorage.removeItem(STORE_UI);
       location.href = location.pathname;
     }
@@ -2003,8 +2138,11 @@ document.addEventListener('click', e => {
   const un = t.closest('[data-unload]');
   if (un) { unload(+un.dataset.unload); return; }
   if (!$('app').contains(t)) return;
+  const star = t.closest('[data-mine]');
+  if (star) { const l = BY_ID.get(star.dataset.mine); if (l) { toggleMark(MARKS.mine, l._mk); render(); } return; }
   const id = t.closest('[data-id]');
   if (id) { openDetail(id.dataset.id); return; }
+  if (t.closest('#mybtn')) { st.my = st.my ? '' : '1'; render(); return; }
   if (t.closest('#statbtn')) { st.s = st.s ? '' : '1'; if (st.s && st.v === 'rooms') st.v = 'day'; render(); return; }
   const sf = t.closest('[data-sf]');
   if (sf) {
